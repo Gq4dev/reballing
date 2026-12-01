@@ -1,0 +1,181 @@
+---
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../config/site';
+
+const devices = [
+  {
+    id: 'gpu',
+    label: 'Placa de video',
+    icon: 'gpu',
+    symptoms: ['No da imagen', 'Artefactos o rayas en pantalla', 'Se apaga en juegos o en carga', 'Cortocircuito / olor a quemado', 'Ventiladores o temperatura', 'Otro'],
+  },
+  {
+    id: 'laptop',
+    label: 'Notebook gamer',
+    icon: 'laptop',
+    symptoms: ['No enciende', 'Enciende sin imagen', 'No carga la batería', 'Sobrecalentamiento', 'Se mojó', 'Otro'],
+  },
+  {
+    id: 'board',
+    label: 'PC / Motherboard',
+    icon: 'board',
+    symptoms: ['No enciende / no da POST', 'BIOS dañado', 'Se reinicia o se apaga', 'Puertos que no funcionan', 'Otro'],
+  },
+  {
+    id: 'other',
+    label: 'Consola u otro equipo',
+    icon: 'chip',
+    symptoms: ['No enciende', 'Sin imagen', 'Se apaga o sobrecalienta', 'Otro'],
+  },
+];
+
+const wa = whatsappLink();
+const igDm = 'https://ig.me/m/reballing.temperley';
+---
+
+<div class="prediag" data-prediag data-whatsapp={site.whatsapp ?? ''} data-instagram={igDm}>
+  <ol class="prediag-steps" aria-label="Pasos">
+    <li data-step-indicator="1" class="is-active"><span>01</span> Equipo</li>
+    <li data-step-indicator="2"><span>02</span> Síntoma</li>
+    <li data-step-indicator="3"><span>03</span> Ficha técnica</li>
+  </ol>
+
+  <!-- Step 1 -->
+  <fieldset class="prediag-panel" data-step="1">
+    <legend>¿Qué equipo querés reparar?</legend>
+    <div class="prediag-options">
+      {devices.map((d) => (
+        <button type="button" class="prediag-option" data-device={d.id} data-label={d.label}>
+          <Icon name={d.icon} size={30} />
+          <span>{d.label}</span>
+        </button>
+      ))}
+    </div>
+  </fieldset>
+
+  <!-- Step 2 -->
+  <fieldset class="prediag-panel" data-step="2" hidden>
+    <legend>¿Qué síntoma tiene?</legend>
+    {devices.map((d) => (
+      <div class="prediag-options" data-symptoms-for={d.id} hidden>
+        {d.symptoms.map((s) => (
+          <button type="button" class="prediag-option prediag-chip" data-symptom={s}>{s}</button>
+        ))}
+      </div>
+    ))}
+    <button type="button" class="btn btn-ghost prediag-back" data-back="1">← Volver</button>
+  </fieldset>
+
+  <!-- Step 3 -->
+  <fieldset class="prediag-panel" data-step="3" hidden>
+    <legend>Tu ficha técnica</legend>
+    <div class="prediag-fields">
+      <label>
+        Marca y modelo <span class="muted">(opcional)</span>
+        <input type="text" name="model" placeholder="Ej: ASUS ROG Strix RTX 3080" autocomplete="off" />
+      </label>
+      <label>
+        Detalle <span class="muted">(opcional)</span>
+        <textarea name="notes" rows="2" placeholder="¿Cuándo empezó? ¿Lo revisó otro técnico?"></textarea>
+      </label>
+    </div>
+    <pre class="prediag-ticket" data-ticket aria-live="polite"></pre>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-ghost" data-copy>Copiar ficha</button>
+      {wa ? (
+        <a class="btn btn-primary" data-send-wa href={wa} target="_blank" rel="noopener"><Icon name="chat" size={20} /> Enviar por WhatsApp</a>
+      ) : (
+        <a class="btn btn-primary" data-send-ig href={igDm} target="_blank" rel="noopener"><Icon name="instagram" size={20} /> Copiar y abrir Instagram</a>
+      )}
+    </div>
+    <p class="muted prediag-hint" data-hint hidden>Ficha copiada. Pegala en el chat.</p>
+    <button type="button" class="btn btn-ghost prediag-back" data-back="2">← Volver</button>
+  </fieldset>
+
+  <noscript>
+    <p>Escribinos con la marca, el modelo y la falla de tu equipo: <a href={wa ?? igDm}>{wa ? 'WhatsApp' : 'Instagram'}</a>.</p>
+  </noscript>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-prediag]').forEach((root) => {
+    const state = { device: '', deviceLabel: '', symptom: '' };
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const indicators = [...root.querySelectorAll<HTMLElement>('[data-step-indicator]')];
+    const ticketEl = root.querySelector<HTMLElement>('[data-ticket]')!;
+    const model = root.querySelector<HTMLInputElement>('input[name="model"]')!;
+    const notes = root.querySelector<HTMLTextAreaElement>('textarea[name="notes"]')!;
+    const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+    const waNumber = root.dataset.whatsapp;
+
+    function go(step: number) {
+      panels.forEach((p) => (p.hidden = p.dataset.step !== String(step)));
+      indicators.forEach((i) => {
+        const n = Number(i.dataset.stepIndicator);
+        i.classList.toggle('is-active', n === step);
+        i.classList.toggle('is-done', n < step);
+      });
+      const panel = panels.find((p) => p.dataset.step === String(step));
+      const first = [...(panel?.querySelectorAll<HTMLElement>('input, button') ?? [])].find(
+        (el) => el.offsetParent !== null,
+      );
+      first?.focus({ preventScroll: true });
+    }
+
+    function ticket() {
+      const lines = [
+        'FICHA DE PRE-DIAGNÓSTICO',
+        '------------------------',
+        `Equipo:  ${state.deviceLabel}`,
+        `Síntoma: ${state.symptom}`,
+        `Modelo:  ${model.value.trim() || '(sin especificar)'}`,
+      ];
+      if (notes.value.trim()) lines.push(`Detalle: ${notes.value.trim()}`);
+      lines.push('', 'Enviada desde la web de Reballing Temperley');
+      return lines.join('\n');
+    }
+
+    function render() {
+      ticketEl.textContent = ticket();
+      const wa = root.querySelector<HTMLAnchorElement>('[data-send-wa]');
+      if (wa && waNumber) wa.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(ticket())}`;
+    }
+
+    async function copy() {
+      try {
+        await navigator.clipboard.writeText(ticket());
+        hint.hidden = false;
+      } catch {
+        hint.hidden = true;
+      }
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-device]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.device = btn.dataset.device!;
+        state.deviceLabel = btn.dataset.label!;
+        root.querySelectorAll<HTMLElement>('[data-symptoms-for]').forEach((g) => {
+          g.hidden = g.dataset.symptomsFor !== state.device;
+        });
+        go(2);
+      }),
+    );
+
+    root.querySelectorAll<HTMLButtonElement>('[data-symptom]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.symptom = btn.dataset.symptom!;
+        render();
+        go(3);
+      }),
+    );
+
+    root.querySelectorAll<HTMLButtonElement>('[data-back]').forEach((btn) =>
+      btn.addEventListener('click', () => go(Number(btn.dataset.back))),
+    );
+
+    model.addEventListener('input', render);
+    notes.addEventListener('input', render);
+    root.querySelector('[data-copy]')?.addEventListener('click', copy);
+    root.querySelector('[data-send-ig]')?.addEventListener('click', copy);
+  });
+</script>

@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../data/services';
+
+// Asymmetric bento layout on a 6-column grid: two wide cards, then three.
+const spans = [3, 3, 2, 2, 2];
+const tags: Record<string, string> = {
+  'reparacion-placas-de-video': 'GPU LAB',
+  reballing: 'BGA',
+  'reparacion-notebooks-gamer': 'LAPTOP LAB',
+  'reparacion-motherboards': 'BOARD',
+  'diagnostico-electronico': 'DIAG',
+};
+---
+
+<div class="bento" data-tilt-group>
+  {services.map((s, i) => (
+    <a class={`bento-card span-${spans[i] ?? 2}`} href={`/servicios/${s.slug}/`} data-tilt>
+      <span class="bento-tag">{tags[s.slug] ?? 'LAB'}</span>
+      <Icon name={s.icon} size={36} />
+      <h3>{s.name}</h3>
+      <p>{s.summary}</p>
+      <span class="more">Ver servicio →</span>
+    </a>
+  ))}
+</div>
+
+<script>
+  // 3D tilt + cursor spotlight. Mouse only; skipped on touch and reduced motion.
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mouse-x', `${x * 100}%`);
+      card.style.setProperty('--mouse-y', `${y * 100}%`);
+      if (canHover && !reduced) {
+        card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 10}deg)`;
+      }
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = '';
+    });
+  });
+</script>

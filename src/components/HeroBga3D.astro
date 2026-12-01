@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import heroGpus from '../assets/hero-gpus.jpg';
+
+const modes = [
+  { id: 'nominal', label: 'Nominal', status: 'Ensamble BGA · 196 esferas · pitch 0.8 mm' },
+  { id: 'exploded', label: 'Explosiva', status: 'Die · sustrato · esferas · pads de la placa' },
+  { id: 'thermal', label: 'Térmica', status: 'Perfil de calor: núcleo caliente, periferia fría' },
+];
+---
+
+<div class="bga-viewer" data-bga-viewer>
+  <!-- Fallback/poster: visible until WebGL is ready, and when it is unavailable. -->
+  <Image
+    class="bga-fallback"
+    src={heroGpus}
+    alt="Placas de video de alta gama listas para reparación"
+    widths={[480, 824]}
+    sizes="(min-width: 960px) 45vw, 100vw"
+    format="webp"
+    quality={80}
+    loading="eager"
+    fetchpriority="high"
+  />
+  <canvas class="bga-canvas" aria-label="Modelo 3D interactivo de un chip BGA" role="img"></canvas>
+
+  <div class="hud" role="group" aria-label="Vista del modelo 3D" hidden>
+    <div class="hud-tabs">
+      {modes.map((m, i) => (
+        <button type="button" class="hud-btn" data-mode={m.id} data-status={m.status} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {m.label}
+        </button>
+      ))}
+    </div>
+    <p class="hud-status" aria-live="polite">
+      <span class="hud-dot" aria-hidden="true"></span>
+      <span data-hud-status>{modes[0].status}</span>
+    </p>
+  </div>
+</div>
+
+<script>
+  type Mode = 'nominal' | 'exploded' | 'thermal';
+
+  function supportsWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }
+
+  async function init(root: HTMLElement) {
+    if (!supportsWebGL()) return;
+    const canvas = root.querySelector<HTMLCanvasElement>('.bga-canvas')!;
+    const hud = root.querySelector<HTMLElement>('.hud')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-hud-status]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.hud-btn')];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // three.js is loaded lazily so it never blocks the first paint (LCP).
+    const { mountBgaScene } = await import('../scripts/bga-scene');
+    const scene = mountBgaScene(canvas, { reducedMotion });
+    root.classList.add('is-ready');
+    hud.hidden = false;
+
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        scene.setMode(btn.dataset.mode as Mode);
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        statusEl.textContent = btn.dataset.status ?? '';
+        root.dataset.mode = btn.dataset.mode;
+      }),
+    );
+  }
+
+  const idle = (cb: () => void) =>
+    'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 2000 }) : setTimeout(cb, 600);
+
+  document.querySelectorAll<HTMLElement>('[data-bga-viewer]').forEach((root) => {
+    const io = new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        obs.disconnect();
+        idle(() => init(root));
+      }
+    });
+    io.observe(root);
+  });
+</script>

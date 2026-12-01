@@ -1,14 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import heroGpus from '../assets/hero-gpus.jpg';
 import labPhoto from '../assets/lab.jpg';
 import Icon from '../components/Icon.astro';
 import ProofBar from '../components/ProofBar.astro';
 import FaqList from '../components/FaqList.astro';
 import CtaBand from '../components/CtaBand.astro';
+import HeroBga3D from '../components/HeroBga3D.astro';
+import BentoServices from '../components/BentoServices.astro';
+import PreDiagnosis from '../components/PreDiagnosis.astro';
 import { site, primaryContact } from '../config/site';
-import { services, generalFaqs } from '../data/services';
+import { generalFaqs } from '../data/services';
 import { testimonials } from '../data/testimonials';
 import { faqSchema } from '../lib/schema';
 
@@ -47,20 +49,11 @@ const reasons = [
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="chat" size={20} /> {cta.label}</a>
-          <a class="btn btn-ghost" href="#servicios">Ver servicios</a>
+          <a class="btn btn-ghost" href="#prediagnostico">Pre-diagnóstico online</a>
         </div>
       </div>
-      <div class="hero-visual gpu-stage">
-        <Image
-          src={heroGpus}
-          alt="Placas de video de alta gama listas para reparación"
-          widths={[480, 824]}
-          sizes="(min-width: 960px) 45vw, 100vw"
-          format="webp"
-          quality={80}
-          loading="eager"
-          fetchpriority="high"
-        />
+      <div class="hero-visual">
+        <HeroBga3D />
       </div>
     </div>
     <div class="container">
@@ -75,16 +68,18 @@ const reasons = [
         <h2>Reparamos lo que otros no pueden</h2>
         <p class="muted">Especialistas en hardware de alto rendimiento y reparación de placas a nivel componente.</p>
       </div>
-      <div class="grid-cards">
-        {services.map((s) => (
-          <a class="card" href={`/servicios/${s.slug}/`}>
-            <Icon name={s.icon} size={34} />
-            <h3>{s.name}</h3>
-            <p>{s.summary}</p>
-            <span class="more">Ver más →</span>
-          </a>
-        ))}
+      <BentoServices />
+    </div>
+  </section>
+
+  <section id="prediagnostico">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Pre-diagnóstico en 3 pasos</span>
+        <h2>Contanos qué le pasa a tu equipo</h2>
+        <p class="muted">Elegí el equipo y el síntoma. Armamos una ficha técnica lista para enviarnos y agilizar tu consulta.</p>
       </div>
+      <PreDiagnosis />
     </div>
   </section>
 
