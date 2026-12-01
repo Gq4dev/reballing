@@ -38,8 +38,8 @@ export const site = {
   // --- Contact data (pending: fill with real values) ---
   phone: null as string | null, // "+54 11 0000-0000"
   // WhatsApp: digits only with country code (used in wa.me links) + display format.
-  whatsapp: '5491131522146',
-  whatsappDisplay: '+54 9 11 3152-2146',
+  whatsapp: '5491141411577',
+  whatsappDisplay: '+54 9 11 4141-1577',
   email: null as string | null,
   address: null as Address | null,
   geo: null as { latitude: number; longitude: number } | null,
