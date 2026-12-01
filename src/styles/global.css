@@ -257,34 +257,42 @@ p {
   display: none;
 }
 
+.nav-desktop {
+  display: none;
+  margin-left: auto;
+}
+.nav-desktop ul {
+  display: flex;
+  gap: 1.1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav-desktop a {
+  color: var(--muted);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.nav-desktop a:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+.nav-desktop a[aria-current='page'] {
+  color: var(--accent);
+}
+
 @media (min-width: 1180px) {
-  .nav-toggle summary {
-    display: none;
-  }
-  .nav-toggle nav {
+  .nav-desktop {
     display: block;
-    position: static;
-    background: none;
-    border: 0;
   }
-  .nav-toggle ul {
-    display: flex;
-    gap: 1.3rem;
-    padding: 0;
-  }
-  .nav-toggle li a {
-    padding: 0;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-  .nav-toggle li a:hover {
-    color: var(--text);
-    text-decoration: none;
+  .nav-toggle {
+    display: none;
   }
   .header-cta {
     display: inline-flex;
     padding: 0.55rem 1.05rem;
     font-size: 0.9rem;
+    white-space: nowrap;
   }
 }
 
