@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
 import labPhoto from '../assets/equipos/lab-osciloscopios-siglent-logo.jpg';
-import workshopPhoto from '../assets/equipos/laboratorio-completo.jpg';
+import heroBoardPhoto from '../assets/equipos/hero-placa-integrados.jpg';
 import eqMedicion from '../assets/equipos/osciloscopio-siglent-medicion.jpg';
 import eqMicroscopio from '../assets/equipos/microscopio-rf4.jpg';
 import YouTubeLite from '../components/YouTubeLite.astro';
@@ -56,7 +56,7 @@ const equipmentList = [
 >
   <section class="hero hero-3d">
     <div class="hero-bg" aria-hidden="true">
-      <Image class="hero-photo" src={workshopPhoto} alt="" widths={[960]} sizes="100vw" format="webp" quality={60} loading="eager" fetchpriority="low" />
+      <Image class="hero-photo" src={heroBoardPhoto} alt="" widths={[960, 1920]} sizes="100vw" format="webp" quality={60} loading="eager" fetchpriority="low" />
       <div class="hero-photo-fade"></div>
     </div>
     <div class="container hero-grid">
