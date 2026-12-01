@@ -69,7 +69,7 @@ const schemas = [
         </div>
         <div class="service-gallery">
           {service.gallery.map((g) => (
-            <Image src={g.src} alt={g.alt} widths={[400, 700]} sizes="(min-width: 960px) 33vw, 100vw" format="webp" quality={78} />
+            <Image class={g.src.width > g.src.height ? "is-landscape" : undefined} src={g.src} alt={g.alt} widths={[400, 700]} sizes="(min-width: 960px) 33vw, 100vw" format="webp" quality={78} />
           ))}
         </div>
       </div>

@@ -2,6 +2,10 @@ import type { ImageMetadata } from 'astro';
 import pcFroznBlanco from '../assets/pc/pc-frozn-blanco-taichi.jpg';
 import pcFroznRojo from '../assets/pc/pc-frozn-rojo-msi-rtx.jpg';
 import pcThermaltake from '../assets/pc/pc-thermaltake-rgb-gigabyte.jpg';
+import placaNotebookChipsRetirados from '../assets/trabajos/placa-notebook-gpu-vram-retiradas.jpg';
+import cpuBgaRetirado from '../assets/trabajos/cpu-bga-retirado.jpg';
+import osciloscopioI2c from '../assets/trabajos/osciloscopio-decodificacion-i2c.jpg';
+import osciloscopioSenal from '../assets/equipos/osciloscopio-siglent-senal-cian.jpg';
 
 export interface Faq {
   q: string;
@@ -73,6 +77,10 @@ export const services: Service[] = [
       'Imagen que aparece al calentar o presionar la placa',
       'Fallas intermitentes por soldaduras fatigadas',
       'Chip gráfico dañado que requiere reemplazo',
+    ],
+    gallery: [
+      { src: placaNotebookChipsRetirados, alt: 'Placa de notebook con la GPU y las memorias VRAM retiradas para reballing' },
+      { src: cpuBgaRetirado, alt: 'Procesador BGA retirado de la placa, con su matriz de esferas de soldadura' },
     ],
     process: [
       { title: 'Diagnóstico', text: 'Confirmamos que la falla es de soldadura o del chip, descartando otras causas antes de intervenir.' },
@@ -191,6 +199,10 @@ export const services: Service[] = [
     symptoms: [
       'Equipos derivados por otros técnicos',
       'Segunda opinión de diagnóstico',
+    ],
+    gallery: [
+      { src: osciloscopioI2c, alt: 'Osciloscopio Siglent decodificando la comunicación I2C de una placa' },
+      { src: osciloscopioSenal, alt: 'Medición de una señal de alta frecuencia en el osciloscopio' },
     ],
     process: [
       { title: 'Recepción', text: 'Registro del equipo y de la falla reportada.' },

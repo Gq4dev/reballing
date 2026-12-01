@@ -1302,6 +1302,12 @@ section[id] {
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
+.service-gallery {
+  max-width: 1000px;
+}
+.service-gallery img.is-landscape {
+  aspect-ratio: 4 / 3;
+}
 .service-gallery img {
   width: 100%;
   height: 100%;
