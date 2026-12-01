@@ -51,6 +51,8 @@ export interface Service {
   /** Heading for the symptoms list. Defaults to "Fallas que reparamos". */
   symptomsTitle?: string;
   symptoms: string[];
+  /** Optional faint background photo for the service card on the home page. */
+  cover?: ImageMetadata;
   /** Optional photo gallery of real work for this service. */
   gallery?: { src: ImageMetadata; alt: string }[];
   process: { title: string; text: string }[];
@@ -60,6 +62,7 @@ export interface Service {
 export const services: Service[] = [
   {
     slug: 'reparacion-placas-de-video',
+    cover: gpuRogStrix,
     name: 'Placas de video',
     seoTitle: 'Reparación de placas de video en Temperley | Reballing Temperley',
     seoDescription:
@@ -97,6 +100,7 @@ export const services: Service[] = [
   },
   {
     slug: 'reballing',
+    cover: cpuBgaRetirado,
     name: 'Reballing BGA',
     seoTitle: 'Reballing de GPU y chips BGA | Reballing Temperley',
     seoDescription:
@@ -128,6 +132,7 @@ export const services: Service[] = [
   },
   {
     slug: 'reparacion-notebooks-gamer',
+    cover: notebooksLaboratorioLogo,
     name: 'Notebooks gamer',
     seoTitle: 'Reparación de notebooks gamer | Reballing Temperley',
     seoDescription:
@@ -165,6 +170,7 @@ export const services: Service[] = [
   },
   {
     slug: 'reparacion-motherboards',
+    cover: moboMsiTomahawk,
     name: 'Motherboards',
     seoTitle: 'Reparación de motherboards de PC y notebook | Reballing Temperley',
     seoDescription:
@@ -201,6 +207,7 @@ export const services: Service[] = [
   },
   {
     slug: 'servicio-tecnico-pc-escritorio',
+    cover: pcThermaltake,
     name: 'PC de escritorio',
     seoTitle: 'Servicio técnico de PC de escritorio | Reballing Temperley',
     seoDescription:
@@ -237,6 +244,7 @@ export const services: Service[] = [
   },
   {
     slug: 'diagnostico-electronico',
+    cover: diagSiglentDoble,
     name: 'Diagnóstico a nivel componente',
     seoTitle: 'Diagnóstico electrónico a nivel componente | Reballing Temperley',
     seoDescription:
