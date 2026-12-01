@@ -1302,9 +1302,6 @@ section[id] {
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
-.service-gallery {
-  max-width: 1000px;
-}
 .service-gallery img.is-landscape {
   aspect-ratio: 4 / 3;
 }
@@ -1315,4 +1312,13 @@ section[id] {
   object-fit: cover;
   border-radius: var(--radius);
   border: 1px solid var(--border);
+}
+
+.service-gallery.is-mixed img {
+  aspect-ratio: 4 / 3;
+}
+@media (min-width: 760px) {
+  .service-gallery {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }

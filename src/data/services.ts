@@ -6,6 +6,18 @@ import placaNotebookChipsRetirados from '../assets/trabajos/placa-notebook-gpu-v
 import cpuBgaRetirado from '../assets/trabajos/cpu-bga-retirado.jpg';
 import osciloscopioI2c from '../assets/trabajos/osciloscopio-decodificacion-i2c.jpg';
 import osciloscopioSenal from '../assets/equipos/osciloscopio-siglent-senal-cian.jpg';
+import gpuGalaxLogo from '../assets/trabajos/gpu-galax-logo.jpg';
+import gpuRogStrix from '../assets/trabajos/gpu-rog-strix.jpg';
+import gpuEvga3060ti from '../assets/trabajos/gpu-evga-3060ti.jpg';
+import gpuPcbSinDisipador from '../assets/trabajos/gpu-pcb-sin-disipador.jpg';
+import gpuNucleoPads from '../assets/trabajos/gpu-nucleo-pads.jpg';
+import gpuVramSamsung from '../assets/trabajos/gpu-vram-samsung.jpg';
+import notebooksLaboratorioLogo from '../assets/trabajos/notebooks-laboratorio-logo.jpg';
+import notebooksEnPrueba from '../assets/trabajos/notebooks-en-prueba.jpg';
+import notebookLenovoLegion from '../assets/trabajos/notebook-lenovo-legion.jpg';
+import notebookRyzenGeforce from '../assets/trabajos/notebook-ryzen-geforce.jpg';
+import notebookPlacaMadre from '../assets/trabajos/notebook-placa-madre.jpg';
+import notebookGamerRevision from '../assets/trabajos/notebook-gamer-revision.jpg';
 
 export interface Faq {
   q: string;
@@ -50,6 +62,14 @@ export const services: Service[] = [
       'Cortocircuito, olor a quemado o componentes dañados',
       'Ventiladores que no giran o temperaturas muy altas',
       'Conector PCIe, HDMI o DisplayPort dañado',
+    ],
+    gallery: [
+      { src: gpuGalaxLogo, alt: 'Placa de video Galax GeForce RTX en el laboratorio de Reballing Temperley' },
+      { src: gpuRogStrix, alt: 'Placa de video ASUS ROG Strix con el sello de Reballing Temperley' },
+      { src: gpuEvga3060ti, alt: 'Placa de video EVGA GeForce RTX 3060 Ti reparada' },
+      { src: gpuPcbSinDisipador, alt: 'Placa de video GeForce RTX sin disipador, con la GPU y las memorias a la vista' },
+      { src: gpuNucleoPads, alt: 'Núcleo de GPU con pads térmicos durante el mantenimiento' },
+      { src: gpuVramSamsung, alt: 'Chip de memoria Samsung retirado de una placa de video' },
     ],
     process: [
       { title: 'Diagnóstico', text: 'Medición de líneas de alimentación, consumo y pruebas de estrés para identificar el componente exacto que falla.' },
@@ -110,6 +130,14 @@ export const services: Service[] = [
       'Se apaga sola o se reinicia',
       'Daño por líquido',
       'Fallas en la GPU dedicada',
+    ],
+    gallery: [
+      { src: notebooksLaboratorioLogo, alt: 'Notebooks gamer en el laboratorio de Reballing Temperley' },
+      { src: notebooksEnPrueba, alt: 'Notebooks en etapa de pruebas en el laboratorio' },
+      { src: notebookLenovoLegion, alt: 'Notebook gamer Lenovo Legion' },
+      { src: notebookRyzenGeforce, alt: 'Notebook gamer con procesador AMD Ryzen 7 y placa de video NVIDIA GeForce RTX' },
+      { src: notebookPlacaMadre, alt: 'Placa madre de notebook en el banco de trabajo' },
+      { src: notebookGamerRevision, alt: 'Notebook gamer en revisión' },
     ],
     process: [
       { title: 'Diagnóstico', text: 'Análisis de la placa madre con fuente de laboratorio, cámara térmica e instrumental de medición.' },
