@@ -1,15 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import heroGpus from '../assets/hero-gpus.jpg';
-
-const modes = [
-  { id: 'nominal', label: 'Nominal', status: 'Ensamble BGA · 196 esferas · pitch 0.8 mm' },
-  { id: 'exploded', label: 'Explosiva', status: 'Die · sustrato · esferas · pads de la placa' },
-  { id: 'thermal', label: 'Térmica', status: 'Perfil de calor: núcleo caliente, periferia fría' },
-];
 ---
 
-<div class="bga-viewer" data-bga-viewer>
+<div class="bga-panel" data-bga-viewer data-mode="exploded">
   <!-- Fallback/poster: visible until WebGL is ready, and when it is unavailable. -->
   <Image
     class="bga-fallback"
@@ -22,26 +16,27 @@ const modes = [
     loading="eager"
     fetchpriority="high"
   />
-  <canvas class="bga-canvas" aria-label="Modelo 3D interactivo de un chip BGA" role="img"></canvas>
 
-  <div class="hud" role="group" aria-label="Vista del modelo 3D" hidden>
-    <div class="hud-tabs">
-      {modes.map((m, i) => (
-        <button type="button" class="hud-btn" data-mode={m.id} data-status={m.status} aria-pressed={i === 0 ? 'true' : 'false'}>
-          {m.label}
-        </button>
-      ))}
+  <div class="bga-stage" data-bga-stage></div>
+
+  <div class="bga-hud-top" aria-hidden="true">
+    <span class="bga-pill">
+      <span class="bga-dot" data-hud-dot></span>
+      <span data-hud-label>Vista explosiva BGA</span>
+    </span>
+    <span class="bga-pill">Matriz: <strong>13×13 BGA</strong></span>
+  </div>
+
+  <div class="bga-hud-bottom" hidden data-hud-controls>
+    <div class="bga-actions" role="group" aria-label="Vista del modelo 3D">
+      <button type="button" class="bga-btn" data-toggle="exploded" aria-pressed="true">⚡ Vista explosiva</button>
+      <button type="button" class="bga-btn" data-toggle="thermal" aria-pressed="false">🌡️ Cámara térmica</button>
     </div>
-    <p class="hud-status" aria-live="polite">
-      <span class="hud-dot" aria-hidden="true"></span>
-      <span data-hud-status>{modes[0].status}</span>
-    </p>
+    <span class="bga-pill bga-hint">Arrastrá o mové el cursor para rotar</span>
   </div>
 </div>
 
 <script>
-  type Mode = 'nominal' | 'exploded' | 'thermal';
-
   function supportsWebGL() {
     try {
       const c = document.createElement('canvas');
@@ -51,28 +46,47 @@ const modes = [
     }
   }
 
+  const LABELS = {
+    thermal: 'Térmica · hotspot detectado',
+    exploded: 'Vista explosiva BGA',
+    nominal: 'Ensamble nominal PCB',
+  };
+
   async function init(root: HTMLElement) {
     if (!supportsWebGL()) return;
-    const canvas = root.querySelector<HTMLCanvasElement>('.bga-canvas')!;
-    const hud = root.querySelector<HTMLElement>('.hud')!;
-    const statusEl = root.querySelector<HTMLElement>('[data-hud-status]')!;
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.hud-btn')];
+    const stage = root.querySelector<HTMLElement>('[data-bga-stage]')!;
+    const controls = root.querySelector<HTMLElement>('[data-hud-controls]')!;
+    const label = root.querySelector<HTMLElement>('[data-hud-label]')!;
+    const btnExploded = root.querySelector<HTMLButtonElement>('[data-toggle="exploded"]')!;
+    const btnThermal = root.querySelector<HTMLButtonElement>('[data-toggle="thermal"]')!;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const state = { exploded: true, thermal: false };
+
+    function update() {
+      const mode = state.thermal ? 'thermal' : state.exploded ? 'exploded' : 'nominal';
+      root.dataset.mode = mode;
+      label.textContent = LABELS[mode];
+      btnExploded.setAttribute('aria-pressed', String(state.exploded));
+      btnThermal.setAttribute('aria-pressed', String(state.thermal));
+    }
+
+    btnExploded.addEventListener('click', () => {
+      state.exploded = !state.exploded;
+      if (!state.exploded) state.thermal = false;
+      update();
+    });
+    btnThermal.addEventListener('click', () => {
+      state.thermal = !state.thermal;
+      if (state.thermal) state.exploded = true;
+      update();
+    });
 
     // three.js is loaded lazily so it never blocks the first paint (LCP).
-    const { mountBgaScene } = await import('../scripts/bga-scene');
-    const scene = mountBgaScene(canvas, { reducedMotion });
+    const { mountSceneB } = await import('../scripts/bga-scene-b');
+    mountSceneB(stage, state, { reducedMotion });
     root.classList.add('is-ready');
-    hud.hidden = false;
-
-    buttons.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        scene.setMode(btn.dataset.mode as Mode);
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        statusEl.textContent = btn.dataset.status ?? '';
-        root.dataset.mode = btn.dataset.mode;
-      }),
-    );
+    controls.hidden = false;
+    update();
   }
 
   const idle = (cb: () => void) =>
