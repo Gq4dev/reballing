@@ -2,17 +2,20 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import { site, primaryContact } from '../config/site';
-import { services } from '../data/services';
 
 const cta = primaryContact();
-const path = Astro.url.pathname;
 
-// Short labels keep the desktop bar on one line.
-const shortLabels: Record<string, string> = { 'diagnostico-electronico': 'Diagnóstico' };
+// One-page navigation: every link points to a section of the home page.
+// Service pages still exist as SEO landing pages, linked from the service
+// cards and the footer.
 const links = [
-  ...services.map((s) => ({ href: `/servicios/${s.slug}/`, label: s.name, short: shortLabels[s.slug] ?? s.name })),
-  { href: '/capacitacion-reballing/', label: 'Capacitación', short: 'Capacitación' },
-  { href: '/contacto/', label: 'Contacto', short: 'Contacto' },
+  { id: 'servicios', label: 'Servicios' },
+  { id: 'prediagnostico', label: 'Pre-diagnóstico' },
+  { id: 'laboratorio', label: 'Laboratorio' },
+  { id: 'youtube', label: 'Videos' },
+  { id: 'capacitacion', label: 'Capacitación' },
+  { id: 'faq', label: 'Preguntas' },
+  { id: 'contacto', label: 'Contacto' },
 ];
 ---
 
@@ -28,21 +31,43 @@ const links = [
     <!-- Desktop navigation (a closed <details> hides its content in Chromium, so it cannot hold this nav). -->
     <nav class="nav-desktop" aria-label="Principal">
       <ul>
-        {links.map((l) => (
-          <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.short}</a></li>
-        ))}
+        {links.map((l) => <li><a href={`/#${l.id}`} data-section-link={l.id}>{l.label}</a></li>)}
       </ul>
     </nav>
     <details class="nav-toggle">
       <summary aria-label="Abrir menú">Menú</summary>
       <nav aria-label="Principal (móvil)">
         <ul>
-          {links.map((l) => (
-            <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>
-          ))}
+          {links.map((l) => <li><a href={`/#${l.id}`} data-section-link={l.id}>{l.label}</a></li>)}
         </ul>
       </nav>
     </details>
     <a class="btn btn-primary header-cta" href={cta.href} target="_blank" rel="noopener">{cta.label}</a>
   </div>
 </header>
+
+<script>
+  // Close the mobile menu after choosing a section.
+  const toggle = document.querySelector<HTMLDetailsElement>('.nav-toggle');
+  toggle?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (toggle.open = false)));
+
+  // Highlight the section currently in view (home page only).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-link]')];
+  const sections = [...new Set(links.map((l) => l.dataset.sectionLink!))]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (sections.length > 0) {
+    const setActive = (id: string | null) =>
+      links.forEach((l) => l.classList.toggle('is-active', l.dataset.sectionLink === id));
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length > 0) setActive(visible[0].target.id);
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>

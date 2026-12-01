@@ -1274,3 +1274,12 @@ a.card:hover {
   grid-template-columns: 1fr;
   gap: 0.6rem;
 }
+
+/* One-page navigation */
+section[id] {
+  scroll-margin-top: 72px;
+}
+.nav-desktop a.is-active,
+.nav-toggle a.is-active {
+  color: var(--accent-2);
+}
