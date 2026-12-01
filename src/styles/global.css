@@ -1158,3 +1158,119 @@ a.card:hover {
   background: none;
   cursor: pointer;
 }
+
+/* YouTube lite embeds */
+.video-grid {
+  display: grid;
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+@media (min-width: 960px) {
+  .video-grid {
+    grid-template-columns: 1.55fr 1fr;
+    align-items: start;
+  }
+}
+.video-shorts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+}
+.video-shorts-2 {
+  grid-template-columns: repeat(2, minmax(0, 240px));
+}
+.yt {
+  margin: 0;
+}
+.yt-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #000;
+}
+.yt-vertical .yt-frame {
+  aspect-ratio: 9 / 16;
+}
+.yt-play,
+.yt-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.yt-play {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.yt-play img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease, filter 0.3s ease;
+  filter: brightness(0.85);
+}
+.yt-play:hover img {
+  transform: scale(1.03);
+  filter: brightness(1);
+}
+.yt-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.5));
+}
+.yt-vertical .yt-icon svg {
+  width: 48px;
+  height: 34px;
+}
+.yt figcaption {
+  margin-top: 0.55rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.yt figcaption a {
+  color: var(--text);
+}
+.yt-vertical figcaption {
+  font-size: 0.8rem;
+}
+
+/* Equipment gallery */
+.equipment-grid {
+  display: grid;
+  gap: 1.2rem;
+}
+@media (min-width: 960px) {
+  .equipment-grid {
+    grid-template-columns: 1fr 1fr 0.9fr;
+    align-items: stretch;
+  }
+}
+.equipment-item {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.equipment-item img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.equipment-item figcaption {
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.equipment-list .check-list {
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}

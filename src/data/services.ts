@@ -141,12 +141,12 @@ export const services: Service[] = [
       'Diagnóstico electrónico profesional de placas a nivel componente con instrumental de laboratorio. Sabé qué falla y cuánto cuesta antes de reparar.',
     h1: 'Diagnóstico electrónico a nivel componente',
     summary:
-      'Identificamos el componente exacto que falla con instrumental de laboratorio, en lugar de cambiar piezas a ciegas.',
+      'Identificamos el componente exacto que falla con instrumental de laboratorio, para reparar solo lo necesario.',
     icon: 'scope',
     symptoms: [
-      'Equipos derivados de otros servicios técnicos',
+      'Equipos derivados por otros técnicos',
       'Fallas intermitentes difíciles de reproducir',
-      'Placas declaradas "sin arreglo"',
+      'Segunda opinión de diagnóstico',
     ],
     process: [
       { title: 'Recepción', text: 'Registro del equipo y de la falla reportada.' },

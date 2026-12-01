@@ -85,6 +85,20 @@ export function courseSchema(name: string, description: string, pageUrl: URL, si
   };
 }
 
+export function videoSchema(video: { id: string; title: string; uploadDate: string }, thumbnailUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: video.title,
+    description: `${video.title}. Video del canal de ${site.name}.`,
+    thumbnailUrl,
+    uploadDate: video.uploadDate,
+    contentUrl: `https://www.youtube.com/watch?v=${video.id}`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
+    publisher: { '@type': 'Organization', name: site.name },
+  };
+}
+
 export function faqSchema(faqs: Faq[]) {
   return {
     '@context': 'https://schema.org',

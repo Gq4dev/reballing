@@ -3,7 +3,7 @@ import { site } from '../config/site';
 
 const fmt = new Intl.NumberFormat('es-AR');
 const items = [
-  { value: `${fmt.format(site.stats.youtubeVideos)}`, label: 'videos de reparaciones en YouTube' },
+  { value: `${fmt.format(site.stats.youtubeVideos)}`, label: 'videos en YouTube' },
   { value: `+${fmt.format(Math.floor(site.stats.youtubeViews / 1000))} mil`, label: 'visualizaciones' },
   { value: fmt.format(site.stats.instagramFollowers), label: 'seguidores en Instagram' },
   { value: `Desde ${site.stats.youtubeSince}`, label: 'mostrando nuestro trabajo' },
