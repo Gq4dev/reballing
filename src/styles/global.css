@@ -238,14 +238,14 @@ p {
 }
 .nav-desktop ul {
   display: flex;
-  gap: 1.1rem;
+  gap: 1rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .nav-desktop a {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   white-space: nowrap;
 }
 .nav-desktop a:hover {
@@ -256,7 +256,14 @@ p {
   color: var(--accent);
 }
 
-@media (min-width: 1180px) {
+.site-header .container {
+  width: min(100% - 2.5rem, 1280px);
+}
+.brand {
+  flex-shrink: 0;
+}
+
+@media (min-width: 1280px) {
   .nav-desktop {
     display: block;
   }
