@@ -753,7 +753,9 @@ a.card:hover {
 .bga-panel {
   position: relative;
   width: 100%;
-  height: clamp(420px, 42vw, 500px);
+  max-width: 470px;
+  margin-left: auto;
+  height: clamp(380px, 38vw, 450px);
   border-radius: calc(var(--radius) * 1.3);
   border: 1px solid var(--border);
   background: var(--surface);
