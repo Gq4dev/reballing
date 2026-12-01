@@ -1,0 +1,190 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import heroGpus from '../assets/hero-gpus.jpg';
+import labPhoto from '../assets/lab.jpg';
+import Icon from '../components/Icon.astro';
+import ProofBar from '../components/ProofBar.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site, primaryContact } from '../config/site';
+import { services, generalFaqs } from '../data/services';
+import { testimonials } from '../data/testimonials';
+import { faqSchema } from '../lib/schema';
+
+const cta = primaryContact();
+const title = 'Reballing Temperley | Reparación de placas de video y notebooks gamer';
+const description =
+  'Servicio técnico especializado en reparación de placas de video, notebooks gamer y motherboards. Reballing y diagnóstico a nivel componente en Temperley, zona sur.';
+
+const reasons = [
+  { title: 'Laboratorio propio', text: 'Estación de retrabajo BGA, microscopio, fuente de laboratorio e instrumental de medición profesional.' },
+  { title: 'Diagnóstico a nivel componente', text: 'Encontramos el componente exacto que falla. No cambiamos piezas a ciegas.' },
+  { title: 'Presupuesto antes de reparar', text: 'Te explicamos la falla y el costo antes de tocar el equipo.' },
+  { title: 'Trabajo documentado', text: `Más de ${site.stats.youtubeVideos} reparaciones publicadas en YouTube. Podés ver cómo trabajamos.` },
+];
+---
+
+<Base title={title} description={description} schemas={[faqSchema(generalFaqs)]}>
+  <section class="hero hero-3d">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="grid-floor"></div>
+      <div class="streaks">
+        <span style="top:18%;animation-delay:0s"></span>
+        <span style="top:32%;animation-delay:1.4s"></span>
+        <span style="top:47%;animation-delay:2.6s"></span>
+        <span style="top:61%;animation-delay:0.8s"></span>
+        <span style="top:74%;animation-delay:3.3s"></span>
+      </div>
+    </div>
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Servicio técnico especializado · {site.areaLabel}</span>
+        <h1>Reparación de placas de video, notebooks gamer y motherboards</h1>
+        <p class="lead">
+          Reparación electrónica avanzada con diagnóstico a nivel componente. Reballing de GPU, microsoldadura y
+          recuperación de placas que otros dieron por perdidas.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="chat" size={20} /> {cta.label}</a>
+          <a class="btn btn-ghost" href="#servicios">Ver servicios</a>
+        </div>
+      </div>
+      <div class="hero-visual gpu-stage">
+        <Image
+          src={heroGpus}
+          alt="Placas de video de alta gama listas para reparación"
+          widths={[480, 824]}
+          sizes="(min-width: 960px) 45vw, 100vw"
+          format="webp"
+          quality={80}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+    <div class="container">
+      <ProofBar />
+    </div>
+  </section>
+
+  <section id="servicios" class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Servicios</span>
+        <h2>Reparamos lo que otros no pueden</h2>
+        <p class="muted">Especialistas en hardware de alto rendimiento y reparación de placas a nivel componente.</p>
+      </div>
+      <div class="grid-cards">
+        {services.map((s) => (
+          <a class="card" href={`/servicios/${s.slug}/`}>
+            <Icon name={s.icon} size={34} />
+            <h3>{s.name}</h3>
+            <p>{s.summary}</p>
+            <span class="more">Ver más →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Por qué elegirnos</span>
+        <h2>Electrónica avanzada, no cambio de piezas</h2>
+      </div>
+      <div class="split">
+        <Image
+          class="split-media"
+          src={labPhoto}
+          alt="Puesto de trabajo del laboratorio con microscopio, estación de soldado y placa en reparación"
+          widths={[480, 820]}
+          sizes="(min-width: 960px) 45vw, 100vw"
+          format="webp"
+          quality={78}
+        />
+      <div class="grid-cards grid-2">
+        {reasons.map((r) => (
+          <div class="card">
+            <Icon name="check" size={26} />
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </div>
+        ))}
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Mirá cómo trabajamos</span>
+        <h2>{site.stats.youtubeVideos} reparaciones documentadas en YouTube</h2>
+        <p class="muted">
+          Desde {site.stats.youtubeSince} publicamos nuestras reparaciones paso a paso: diagnóstico, reballing,
+          microsoldadura y pruebas finales. Transparencia total sobre el trabajo que hacemos.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={site.social.youtube} target="_blank" rel="noopener"><Icon name="youtube" size={20} /> Ir al canal</a>
+          <a class="btn btn-ghost" href={site.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={20} /> Instagram</a>
+        </div>
+      </div>
+      <div class="card">
+        <Icon name="box" size={34} />
+        <h3>Envíos</h3>
+        <p>{site.shippingLabel}</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="cta-band">
+        <div class="box">
+          <span class="eyebrow">Nuevo · Online y presencial</span>
+          <h2><span class="text-silver">Capacitación personalizada</span> <span class="text-accent">de reballing</span></h2>
+          <p class="muted">
+            Aprendé a dominar la técnica para no dañar los equipos. Aplicable a notebooks, placas de video,
+            motherboards, equipos médicos, ECU, consolas y mucho más.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/capacitacion-reballing/">Ver capacitación</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {testimonials.length > 0 && (
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Opiniones</span>
+          <h2>Lo que dicen nuestros clientes</h2>
+        </div>
+        <div class="grid-cards">
+          {testimonials.map((t) => (
+            <figure class="card">
+              <blockquote><p>“{t.text}”</p></blockquote>
+              <figcaption class="muted">{t.author} · {t.source}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Preguntas frecuentes</span>
+        <h2>Dudas comunes</h2>
+      </div>
+      <FaqList faqs={generalFaqs} />
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

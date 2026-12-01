@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import FaqList from '../../components/FaqList.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { primaryContact, whatsappLink } from '../../config/site';
+import { services, type Service } from '../../data/services';
+import { serviceSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const siteUrl = Astro.site ?? new URL(Astro.url.origin);
+const pageUrl = new URL(Astro.url.pathname, siteUrl);
+const wa = whatsappLink(`Hola, quiero consultar por ${service.name.toLowerCase()}.`);
+const cta = wa ? { href: wa, label: 'Consultar por WhatsApp' } : primaryContact();
+const related = services.filter((s) => s.slug !== service.slug);
+
+const schemas = [
+  serviceSchema(service, pageUrl, siteUrl),
+  faqSchema(service.faqs),
+  breadcrumbSchema([
+    { name: 'Inicio', url: new URL('/', siteUrl).href },
+    { name: service.name, url: pageUrl.href },
+  ]),
+];
+---
+
+<Base title={service.seoTitle} description={service.seoDescription} schemas={schemas}>
+  <section class="hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="/">Inicio</a></li>
+          <li aria-current="page">{service.name}</li>
+        </ol>
+      </nav>
+      <span class="eyebrow">Servicio técnico especializado</span>
+      <h1>{service.h1}</h1>
+      <p class="lead">{service.summary}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="chat" size={20} /> {cta.label}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Fallas que reparamos</h2>
+      </div>
+      <ul class="check-list">
+        {service.symptoms.map((s) => <li><Icon name="check" size={20} /> {s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <h2>Cómo trabajamos</h2>
+      </div>
+      <ol class="steps">
+        {service.process.map((p) => (
+          <li>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Preguntas frecuentes</h2>
+      </div>
+      <FaqList faqs={service.faqs} />
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <h2>Otros servicios</h2>
+      </div>
+      <div class="grid-cards">
+        {related.map((s) => (
+          <a class="card" href={`/servicios/${s.slug}/`}>
+            <Icon name={s.icon} size={30} />
+            <h3>{s.name}</h3>
+            <span class="more">Ver más →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

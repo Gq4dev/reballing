@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { primaryContact, whatsappLink } from '../config/site';
+import { courseSchema, faqSchema, breadcrumbSchema } from '../lib/schema';
+import type { Faq } from '../data/services';
+
+const siteUrl = Astro.site ?? new URL(Astro.url.origin);
+const pageUrl = new URL(Astro.url.pathname, siteUrl);
+const wa = whatsappLink('Hola, quiero información sobre la capacitación de reballing.');
+const cta = wa ? { href: wa, label: 'Quiero información' } : primaryContact();
+
+const title = 'Curso de reballing online y presencial | Reballing Temperley';
+const description =
+  'Capacitación personalizada de reballing, online y presencial. Aprendé la técnica para no dañar los equipos: notebooks, placas de video, motherboards, consolas y más.';
+
+const applies = [
+  'Notebooks',
+  'Placas de video',
+  'Motherboards',
+  'Equipos médicos',
+  'ECU automotrices',
+  'Consolas',
+];
+
+const pillars = [
+  { icon: 'scope', title: 'Técnicas profesionales', text: 'Los mismos procedimientos que usamos a diario en el laboratorio.' },
+  { icon: 'chip', title: 'Equipamiento profesional', text: 'Práctica con estación de retrabajo BGA y herramientas de taller.' },
+  { icon: 'board', title: 'Procesos comprobados', text: `Métodos probados en cientos de reparaciones documentadas.` },
+  { icon: 'check', title: 'Personalizada', text: 'Adaptada a tu nivel y a los equipos con los que trabajás.' },
+];
+
+const faqs: Faq[] = [
+  { q: '¿La capacitación es online o presencial?', a: 'Ambas modalidades están disponibles. Consultanos cuál se adapta mejor a vos.' },
+  { q: '¿Necesito experiencia previa?', a: 'La capacitación es personalizada, así que se adapta a tu nivel. Contanos tu experiencia al consultar.' },
+  { q: '¿A qué equipos se aplica lo que aprendo?', a: 'A toda variedad de equipos con chips BGA: notebooks, placas de video, motherboards, equipos médicos, ECU, consolas y mucho más.' },
+];
+
+const schemas = [
+  courseSchema('Capacitación personalizada de reballing', description, pageUrl, siteUrl),
+  faqSchema(faqs),
+  breadcrumbSchema([
+    { name: 'Inicio', url: new URL('/', siteUrl).href },
+    { name: 'Capacitación', url: pageUrl.href },
+  ]),
+];
+---
+
+<Base title={title} description={description} schemas={schemas}>
+  <section class="hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href="/">Inicio</a></li>
+          <li aria-current="page">Capacitación</li>
+        </ol>
+      </nav>
+      <span class="eyebrow">Modalidad online y presencial</span>
+      <h1>
+        <span class="text-silver">Capacitación personalizada</span><br />
+        <span class="text-accent">de reballing</span>
+      </h1>
+      <p class="lead">
+        Aprendé a dominar la técnica para no dañar los equipos. Después de muchos años de consultas, compartimos lo que
+        aplicamos todos los días en nuestro laboratorio.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="chat" size={20} /> {cta.label}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Aplicable a toda variedad de equipos</h2>
+      </div>
+      <ul class="check-list">
+        {applies.map((a) => <li><Icon name="check" size={20} /> {a}</li>)}
+        <li><Icon name="check" size={20} /> Y mucho más</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head">
+        <h2>Qué vas a encontrar</h2>
+      </div>
+      <div class="grid-cards">
+        {pillars.map((p) => (
+          <div class="card">
+            <Icon name={p.icon} size={30} />
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Preguntas frecuentes</h2>
+      </div>
+      <FaqList faqs={faqs} />
+    </div>
+  </section>
+
+  <CtaBand title="Consultá por la próxima capacitación" />
+</Base>

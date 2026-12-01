@@ -1,0 +1,166 @@
+export interface Faq {
+  q: string;
+  a: string;
+}
+
+export interface Service {
+  slug: string;
+  /** Short name for cards and navigation. */
+  name: string;
+  /** <title> tag: primary keyword first, max ~60 chars. */
+  seoTitle: string;
+  /** Meta description: max ~155 chars. */
+  seoDescription: string;
+  h1: string;
+  summary: string;
+  icon: string;
+  symptoms: string[];
+  process: { title: string; text: string }[];
+  faqs: Faq[];
+}
+
+export const services: Service[] = [
+  {
+    slug: 'reparacion-placas-de-video',
+    name: 'Placas de video',
+    seoTitle: 'Reparación de placas de video en Temperley | Reballing Temperley',
+    seoDescription:
+      'Reparamos placas de video NVIDIA y AMD: sin imagen, artefactos, cortocircuitos, VRAM y GPU. Diagnóstico a nivel componente en laboratorio propio.',
+    h1: 'Reparación de placas de video',
+    summary:
+      'Recuperamos placas de video NVIDIA GeForce y AMD Radeon con fallas de GPU, memorias VRAM, etapa de alimentación y conectores.',
+    icon: 'gpu',
+    symptoms: [
+      'No da imagen o no la detecta el sistema',
+      'Artefactos, rayas o pantallazos de colores',
+      'Se apaga la PC al iniciar juegos o en carga',
+      'Cortocircuito, olor a quemado o componentes dañados',
+      'Ventiladores que no giran o temperaturas muy altas',
+      'Conector PCIe, HDMI o DisplayPort dañado',
+    ],
+    process: [
+      { title: 'Diagnóstico', text: 'Medición de líneas de alimentación, consumo y pruebas de estrés para identificar el componente exacto que falla.' },
+      { title: 'Presupuesto', text: 'Explicamos la falla y el costo antes de reparar. Sin sorpresas.' },
+      { title: 'Reparación', text: 'Reemplazo de MOSFETs, controladores, memorias VRAM o reballing de GPU con estación de retrabajo profesional.' },
+      { title: 'Pruebas', text: 'Benchmarks y pruebas de estrés prolongadas antes de la entrega.' },
+    ],
+    faqs: [
+      { q: '¿Conviene reparar una placa de video o comprar otra?', a: 'En la mayoría de las placas de gama media y alta la reparación cuesta una fracción del valor de una nueva. Con el diagnóstico te decimos si conviene o no.' },
+      { q: '¿Reparan placas con artefactos?', a: 'Sí. Los artefactos suelen deberse a memorias VRAM o a la soldadura de la GPU. Se identifican en el diagnóstico y se reparan a nivel componente.' },
+    ],
+  },
+  {
+    slug: 'reballing',
+    name: 'Reballing BGA',
+    seoTitle: 'Reballing de GPU y chips BGA | Reballing Temperley',
+    seoDescription:
+      'Reballing y reemplazo de chips BGA en placas de video, notebooks y consolas. Estación de retrabajo profesional y perfiles térmicos controlados.',
+    h1: 'Reballing y reemplazo de chips BGA',
+    summary:
+      'Renovamos las soldaduras de chips BGA (GPU, chipset, memorias) con estación de retrabajo y perfiles térmicos controlados.',
+    icon: 'chip',
+    symptoms: [
+      'Equipo que enciende pero no da imagen',
+      'Imagen que aparece al calentar o presionar la placa',
+      'Fallas intermitentes por soldaduras fatigadas',
+      'Chip gráfico dañado que requiere reemplazo',
+    ],
+    process: [
+      { title: 'Diagnóstico', text: 'Confirmamos que la falla es de soldadura o del chip, descartando otras causas antes de intervenir.' },
+      { title: 'Extracción', text: 'Retiro del chip con perfil térmico controlado para no dañar la placa.' },
+      { title: 'Reballing', text: 'Limpieza de pads y colocación de nuevas esferas de soldadura con stencil.' },
+      { title: 'Montaje y pruebas', text: 'Reinstalación y pruebas de estrés prolongadas antes de la entrega.' },
+    ],
+    faqs: [
+      { q: '¿Qué es el reballing?', a: 'Es el proceso de retirar un chip BGA, renovar las microesferas de soldadura que lo unen a la placa y volver a colocarlo. Soluciona fallas por soldaduras fatigadas por calor.' },
+      { q: '¿El reballing es lo mismo que un reflow?', a: 'No. El reflow solo recalienta la soldadura existente y suele ser temporal. El reballing reemplaza la soldadura completa y es una reparación de fondo.' },
+    ],
+  },
+  {
+    slug: 'reparacion-notebooks-gamer',
+    name: 'Notebooks gamer',
+    seoTitle: 'Reparación de notebooks gamer | Reballing Temperley',
+    seoDescription:
+      'Servicio técnico de notebooks gamer ASUS ROG, MSI, Lenovo Legion, Acer Nitro/Predator, HP Omen y Dell Alienware. Reparación de placa a nivel componente.',
+    h1: 'Reparación de notebooks gamer',
+    summary:
+      'Servicio técnico especializado en notebooks gamer: ASUS ROG/TUF, MSI, Lenovo Legion, Acer Nitro/Predator, HP Omen, Dell Alienware y más.',
+    icon: 'laptop',
+    symptoms: [
+      'No enciende o no carga la batería',
+      'Enciende pero no da imagen',
+      'Sobrecalentamiento y bajo rendimiento en juegos',
+      'Se apaga sola o se reinicia',
+      'Daño por líquido',
+      'Fallas en la GPU dedicada',
+    ],
+    process: [
+      { title: 'Diagnóstico', text: 'Análisis de la placa madre con fuente de laboratorio, cámara térmica e instrumental de medición.' },
+      { title: 'Presupuesto', text: 'Te informamos la falla y el costo antes de avanzar.' },
+      { title: 'Reparación', text: 'Reparación a nivel componente: etapas de carga, alimentación, BIOS, GPU y CPU.' },
+      { title: 'Mantenimiento', text: 'Limpieza interna y cambio de pasta y pads térmicos para mantener temperaturas bajas.' },
+    ],
+    faqs: [
+      { q: '¿Qué marcas de notebooks gamer reparan?', a: 'Trabajamos con todas las marcas: ASUS, MSI, Lenovo, Acer, HP, Dell, Gigabyte y otras.' },
+      { q: '¿Mi notebook mojada tiene arreglo?', a: 'Muchas veces sí, si se actúa rápido. Apagala, no la cargues y traela cuanto antes para evitar la corrosión.' },
+    ],
+  },
+  {
+    slug: 'reparacion-motherboards',
+    name: 'Motherboards',
+    seoTitle: 'Reparación de motherboards de PC y notebook | Reballing Temperley',
+    seoDescription:
+      'Reparación de motherboards de PC y notebook a nivel componente: no enciende, BIOS, etapa VRM, cortocircuitos y zócalos dañados.',
+    h1: 'Reparación de motherboards',
+    summary:
+      'Reparamos motherboards de PC de escritorio y notebook: alimentación, VRM, BIOS, cortocircuitos y zócalos dañados.',
+    icon: 'board',
+    symptoms: [
+      'La PC no enciende o no da POST',
+      'BIOS corrupto tras una actualización fallida',
+      'Cortocircuito en la línea de alimentación',
+      'Etapa VRM quemada',
+      'Pines del zócalo del procesador dañados',
+      'Puertos USB, red o audio que dejaron de funcionar',
+    ],
+    process: [
+      { title: 'Diagnóstico', text: 'Medición de líneas, inyección de tensión y cámara térmica para ubicar cortocircuitos.' },
+      { title: 'Presupuesto', text: 'Te explicamos qué falló y cuánto cuesta repararlo.' },
+      { title: 'Reparación', text: 'Reemplazo de componentes, reprogramación de BIOS y reconstrucción de pistas.' },
+      { title: 'Pruebas', text: 'Pruebas de funcionamiento y estabilidad antes de la entrega.' },
+    ],
+    faqs: [
+      { q: '¿Pueden reprogramar el BIOS?', a: 'Sí. Reprogramamos memorias BIOS con programador externo cuando el firmware está dañado.' },
+    ],
+  },
+  {
+    slug: 'diagnostico-electronico',
+    name: 'Diagnóstico a nivel componente',
+    seoTitle: 'Diagnóstico electrónico a nivel componente | Reballing Temperley',
+    seoDescription:
+      'Diagnóstico electrónico profesional de placas a nivel componente con instrumental de laboratorio. Sabé qué falla y cuánto cuesta antes de reparar.',
+    h1: 'Diagnóstico electrónico a nivel componente',
+    summary:
+      'Identificamos el componente exacto que falla con instrumental de laboratorio, en lugar de cambiar piezas a ciegas.',
+    icon: 'scope',
+    symptoms: [
+      'Equipos derivados de otros servicios técnicos',
+      'Fallas intermitentes difíciles de reproducir',
+      'Placas declaradas "sin arreglo"',
+    ],
+    process: [
+      { title: 'Recepción', text: 'Registro del equipo y de la falla reportada.' },
+      { title: 'Medición', text: 'Osciloscopio, multímetro, fuente de laboratorio, cámara térmica y microscopio.' },
+      { title: 'Informe', text: 'Te explicamos la causa de la falla y las opciones de reparación.' },
+    ],
+    faqs: [
+      { q: '¿Qué significa reparar a nivel componente?', a: 'Significa reparar la placa reemplazando el componente puntual que falló (un capacitor, un MOSFET, un chip) en lugar de cambiar la placa completa. Es más económico y conserva el equipo original.' },
+    ],
+  },
+];
+
+export const generalFaqs: Faq[] = [
+  { q: '¿Cuánto demora una reparación?', a: 'Depende de la falla y de la disponibilidad de repuestos. Con el diagnóstico te damos un plazo estimado.' },
+  { q: '¿Hacen envíos?', a: 'Sí, recibimos equipos por envío. Consultanos por cobertura y costos.' },
+  { q: '¿Las reparaciones tienen garantía?', a: 'Sí, todas las reparaciones tienen garantía. Consultá las condiciones según el tipo de trabajo.' },
+];

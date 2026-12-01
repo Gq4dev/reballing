@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+import { primaryContact } from '../config/site';
+
+const cta = primaryContact();
+---
+
+<a class="contact-fab" href={cta.href} target="_blank" rel="noopener" aria-label={cta.label}>
+  <Icon name="chat" size={26} />
+</a>

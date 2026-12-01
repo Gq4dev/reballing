@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { services } from '../data/services';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="footer-brand">{site.name}</p>
+      <p class="muted">{site.tagline}.</p>
+      <p class="muted"><Icon name="pin" size={18} /> {site.areaLabel}</p>
+      {site.address && (
+        <address class="muted">
+          {site.address.street}, {site.address.locality}, {site.address.region}
+        </address>
+      )}
+      {site.phone && <p><a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone}</a></p>}
+      {site.email && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}
+    </div>
+    <nav aria-label="Servicios">
+      <p class="footer-title">Servicios</p>
+      <ul>
+        {services.map((s) => <li><a href={`/servicios/${s.slug}/`}>{s.name}</a></li>)}
+        <li><a href="/capacitacion-reballing/">Capacitación de reballing</a></li>
+      </ul>
+    </nav>
+    <div>
+      <p class="footer-title">Seguinos</p>
+      <ul class="social">
+        <li><a href={site.social.youtube} target="_blank" rel="noopener"><Icon name="youtube" size={20} /> YouTube</a></li>
+        <li><a href={site.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={20} /> Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom muted">
+    © {year} {site.name}. Todos los derechos reservados.
+  </div>
+</footer>

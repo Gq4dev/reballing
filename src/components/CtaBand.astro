@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { site, primaryContact } from '../config/site';
+
+interface Props {
+  title?: string;
+}
+const { title = '¿Tu equipo no funciona? Consultanos sin compromiso' } = Astro.props;
+const cta = primaryContact();
+---
+
+<section class="cta-band">
+  <div class="container">
+    <div class="box">
+      <h2>{title}</h2>
+      <p class="muted">Contanos la marca, el modelo y la falla. Te respondemos con los pasos a seguir.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="chat" size={20} /> {cta.label}</a>
+        <a class="btn btn-ghost" href={site.social.youtube} target="_blank" rel="noopener"><Icon name="youtube" size={20} /> Ver reparaciones</a>
+      </div>
+    </div>
+  </div>
+</section>
