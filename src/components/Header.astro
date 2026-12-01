@@ -1,10 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
-import Icon from './Icon.astro';
-import { site, primaryContact } from '../config/site';
+import { site } from '../config/site';
 
-const cta = primaryContact();
 
 // One-page navigation: every link points to a section of the home page.
 // Service pages still exist as SEO landing pages, linked from the service
@@ -43,7 +41,6 @@ const links = [
         </ul>
       </nav>
     </details>
-    <a class="btn btn-primary header-cta" href={cta.href} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} /> {cta.label}</a>
   </div>
 </header>
 

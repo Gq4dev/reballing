@@ -15,12 +15,11 @@ import CtaBand from '../components/CtaBand.astro';
 import HeroBga3D from '../components/HeroBga3D.astro';
 import BentoServices from '../components/BentoServices.astro';
 import PreDiagnosis from '../components/PreDiagnosis.astro';
-import { site, primaryContact } from '../config/site';
+import { site } from '../config/site';
 import { generalFaqs } from '../data/services';
 import { testimonials } from '../data/testimonials';
 import { faqSchema, videoSchema } from '../lib/schema';
 
-const cta = primaryContact();
 const title = 'Reballing Temperley | Reparación de placas de video y notebooks gamer';
 const description =
   'Servicio técnico especializado en reparación de placas de video, notebooks gamer y motherboards. Reballing y diagnóstico a nivel componente en Temperley, zona sur.';
@@ -69,8 +68,7 @@ const equipmentList = [
           reparación de placas en nuestro laboratorio.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> {cta.label}</a>
-          <a class="btn btn-ghost" href="#prediagnostico">Pre-diagnóstico online</a>
+          <a class="btn btn-primary" href="#prediagnostico">Pre-diagnóstico online</a>
         </div>
       </div>
       <div>
@@ -197,6 +195,7 @@ const equipmentList = [
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/capacitacion-reballing/">Ver capacitación</a>
+          </div>
           </div>
         </div>
       </div>
