@@ -14,6 +14,8 @@ export interface Service {
   h1: string;
   summary: string;
   icon: string;
+  /** Heading for the symptoms list. Defaults to "Fallas que reparamos". */
+  symptomsTitle?: string;
   symptoms: string[];
   process: { title: string; text: string }[];
   faqs: Faq[];
@@ -40,12 +42,12 @@ export const services: Service[] = [
     ],
     process: [
       { title: 'Diagnóstico', text: 'Medición de líneas de alimentación, consumo y pruebas de estrés para identificar el componente exacto que falla.' },
-      { title: 'Presupuesto', text: 'Explicamos la falla y el costo antes de reparar. Sin sorpresas.' },
+      { title: 'Presupuesto', text: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
       { title: 'Reparación', text: 'Reemplazo de MOSFETs, controladores, memorias VRAM o reballing de GPU con estación de retrabajo profesional.' },
       { title: 'Pruebas', text: 'Benchmarks y pruebas de estrés prolongadas antes de la entrega.' },
     ],
     faqs: [
-      { q: '¿Conviene reparar una placa de video o comprar otra?', a: 'En la mayoría de las placas de gama media y alta la reparación cuesta una fracción del valor de una nueva. Con el diagnóstico te decimos si conviene o no.' },
+      { q: '¿Conviene reparar una placa de video o comprar otra?', a: 'Depende del modelo y de la falla. Con el diagnóstico te decimos si conviene repararla.' },
       { q: '¿Reparan placas con artefactos?', a: 'Sí. Los artefactos suelen deberse a memorias VRAM o a la soldadura de la GPU. Se identifican en el diagnóstico y se reparan a nivel componente.' },
     ],
   },
@@ -54,7 +56,7 @@ export const services: Service[] = [
     name: 'Reballing BGA',
     seoTitle: 'Reballing de GPU y chips BGA | Reballing Temperley',
     seoDescription:
-      'Reballing y reemplazo de chips BGA en placas de video, notebooks y consolas. Estación de retrabajo profesional y perfiles térmicos controlados.',
+      'Reballing y reemplazo de chips BGA en placas de video, notebooks y motherboards. Estación de retrabajo profesional y perfiles térmicos controlados.',
     h1: 'Reballing y reemplazo de chips BGA',
     summary:
       'Renovamos las soldaduras de chips BGA (GPU, chipset, memorias) con estación de retrabajo y perfiles térmicos controlados.',
@@ -96,7 +98,7 @@ export const services: Service[] = [
     ],
     process: [
       { title: 'Diagnóstico', text: 'Análisis de la placa madre con fuente de laboratorio, cámara térmica e instrumental de medición.' },
-      { title: 'Presupuesto', text: 'Te informamos la falla y el costo antes de avanzar.' },
+      { title: 'Presupuesto', text: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
       { title: 'Reparación', text: 'Reparación a nivel componente: etapas de carga, alimentación, BIOS, GPU y CPU.' },
       { title: 'Mantenimiento', text: 'Limpieza interna y cambio de pasta y pads térmicos para mantener temperaturas bajas.' },
     ],
@@ -125,12 +127,43 @@ export const services: Service[] = [
     ],
     process: [
       { title: 'Diagnóstico', text: 'Medición de líneas, inyección de tensión y cámara térmica para ubicar cortocircuitos.' },
-      { title: 'Presupuesto', text: 'Te explicamos qué falló y cuánto cuesta repararlo.' },
+      { title: 'Presupuesto', text: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
       { title: 'Reparación', text: 'Reemplazo de componentes, reprogramación de BIOS y reconstrucción de pistas.' },
       { title: 'Pruebas', text: 'Pruebas de funcionamiento y estabilidad antes de la entrega.' },
     ],
     faqs: [
       { q: '¿Pueden reprogramar el BIOS?', a: 'Sí. Reprogramamos memorias BIOS con programador externo cuando el firmware está dañado.' },
+    ],
+  },
+  {
+    slug: 'servicio-tecnico-pc-escritorio',
+    name: 'PC de escritorio',
+    seoTitle: 'Servicio técnico de PC de escritorio | Reballing Temperley',
+    seoDescription:
+      'Limpieza y mantenimiento de PC de escritorio, instalación de sistema operativo y actualización de hardware. Servicio técnico en Temperley, zona sur.',
+    h1: 'Servicio técnico de PC de escritorio',
+    summary:
+      'Limpieza integral, instalación de sistema operativo y actualizaciones de hardware para tu PC de escritorio.',
+    icon: 'pc',
+    symptomsTitle: 'Qué incluye',
+    symptoms: [
+      'Limpieza interna completa y control de temperaturas',
+      'Cambio de pasta y pads térmicos',
+      'Instalación de sistema operativo y drivers',
+      'Actualización de hardware: memoria, SSD, placa de video y fuente',
+      'Revisión de compatibilidad entre componentes',
+      'PC lenta, que se cuelga o se reinicia',
+    ],
+    process: [
+      { title: 'Revisión', text: 'Revisamos el estado general del equipo, temperaturas y componentes.' },
+      { title: 'Presupuesto', text: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
+      { title: 'Trabajo', text: 'Limpieza, instalación de sistema o actualización de hardware según lo que necesite tu PC.' },
+      { title: 'Pruebas', text: 'Pruebas de estabilidad y temperaturas antes de la entrega.' },
+    ],
+    faqs: [
+      { q: '¿Cada cuánto conviene limpiar la PC?', a: 'Depende del ambiente y del uso. Una limpieza periódica ayuda a mantener temperaturas bajas y un funcionamiento estable.' },
+      { q: '¿Instalan el sistema operativo con los drivers?', a: 'Sí. Instalamos el sistema operativo con los drivers necesarios para que el equipo quede listo para usar.' },
+      { q: '¿Me ayudan a elegir qué actualizar?', a: 'Sí. Revisamos la compatibilidad de tu equipo y te recomendamos qué componentes conviene actualizar según el uso.' },
     ],
   },
   {
@@ -145,7 +178,6 @@ export const services: Service[] = [
     icon: 'scope',
     symptoms: [
       'Equipos derivados por otros técnicos',
-      'Fallas intermitentes difíciles de reproducir',
       'Segunda opinión de diagnóstico',
     ],
     process: [
@@ -154,12 +186,13 @@ export const services: Service[] = [
       { title: 'Informe', text: 'Te explicamos la causa de la falla y las opciones de reparación.' },
     ],
     faqs: [
-      { q: '¿Qué significa reparar a nivel componente?', a: 'Significa reparar la placa reemplazando el componente puntual que falló (un capacitor, un MOSFET, un chip) en lugar de cambiar la placa completa. Es más económico y conserva el equipo original.' },
+      { q: '¿Qué significa reparar a nivel componente?', a: 'Significa reparar la placa reemplazando el componente puntual que falló (un capacitor, un MOSFET, un chip) en lugar de cambiar la placa completa.' },
     ],
   },
 ];
 
 export const generalFaqs: Faq[] = [
+  { q: '¿Cómo se calcula el presupuesto?', a: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
   { q: '¿Cuánto demora una reparación?', a: 'Depende de la falla y de la disponibilidad de repuestos. Con el diagnóstico te damos un plazo estimado.' },
   { q: '¿Hacen envíos?', a: 'Sí, recibimos equipos por envío. Consultanos por cobertura y costos.' },
   { q: '¿Las reparaciones tienen garantía?', a: 'Sí, todas las reparaciones tienen garantía. Consultá las condiciones según el tipo de trabajo.' },

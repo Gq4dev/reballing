@@ -2,13 +2,14 @@
 import Icon from './Icon.astro';
 import { services } from '../data/services';
 
-// Asymmetric bento layout on a 6-column grid: two wide cards, then three.
-const spans = [3, 3, 2, 2, 2];
+// Asymmetric bento layout on a 6-column grid: two wide, three, then one full-width card.
+const spans = [3, 3, 2, 2, 2, 6];
 const tags: Record<string, string> = {
   'reparacion-placas-de-video': 'GPU LAB',
   reballing: 'BGA',
   'reparacion-notebooks-gamer': 'LAPTOP LAB',
   'reparacion-motherboards': 'BOARD',
+  'servicio-tecnico-pc-escritorio': 'PC',
   'diagnostico-electronico': 'DIAG',
 };
 ---

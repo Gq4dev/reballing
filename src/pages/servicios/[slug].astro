@@ -52,7 +52,7 @@ const schemas = [
   <section class="section-alt">
     <div class="container">
       <div class="section-head">
-        <h2>Fallas que reparamos</h2>
+        <h2>{service.symptomsTitle ?? 'Fallas que reparamos'}</h2>
       </div>
       <ul class="check-list">
         {service.symptoms.map((s) => <li><Icon name="check" size={20} /> {s}</li>)}

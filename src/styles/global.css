@@ -955,6 +955,9 @@ a.card:hover {
   .bento .span-2 {
     grid-column: span 2;
   }
+  .bento .span-6 {
+    grid-column: span 6;
+  }
 }
 .bento-card {
   --mouse-x: 50%;
