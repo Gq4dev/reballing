@@ -1420,3 +1420,19 @@ section[id] {
     justify-content: flex-start;
   }
 }
+
+/* Service pages: example repair video beside the hero copy */
+.service-hero {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+.service-hero-video .yt-vertical {
+  max-width: 300px;
+  margin-inline: auto;
+}
+@media (min-width: 960px) {
+  .service-hero {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}

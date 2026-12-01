@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { videos, type Video } from './videos';
 import pcFroznBlanco from '../assets/pc/pc-frozn-blanco-taichi.jpg';
 import pcFroznRojo from '../assets/pc/pc-frozn-rojo-msi-rtx.jpg';
 import pcThermaltake from '../assets/pc/pc-thermaltake-rgb-gigabyte.jpg';
@@ -55,6 +56,8 @@ export interface Service {
   cover?: ImageMetadata;
   /** Optional photo gallery of real work for this service. */
   gallery?: { src: ImageMetadata; alt: string }[];
+  /** Optional example repair video shown beside the page hero. */
+  video?: Video;
   process: { title: string; text: string }[];
   faqs: Faq[];
 }
@@ -62,6 +65,7 @@ export interface Service {
 export const services: Service[] = [
   {
     slug: 'reparacion-placas-de-video',
+    video: videos.rogRtx3070Ti,
     cover: gpuRogStrix,
     name: 'Placas de video',
     seoTitle: 'Reparación de placas de video en Temperley | Reballing Temperley',
@@ -100,6 +104,7 @@ export const services: Service[] = [
   },
   {
     slug: 'reballing',
+    video: videos.reballingCpuIntel,
     cover: cpuBgaRetirado,
     name: 'Reballing BGA',
     seoTitle: 'Reballing de GPU y chips BGA | Reballing Temperley',
@@ -132,6 +137,7 @@ export const services: Service[] = [
   },
   {
     slug: 'reparacion-notebooks-gamer',
+    video: videos.asusRogStrixG815,
     cover: notebooksLaboratorioLogo,
     name: 'Notebooks gamer',
     seoTitle: 'Reparación de notebooks gamer | Reballing Temperley',
@@ -170,6 +176,7 @@ export const services: Service[] = [
   },
   {
     slug: 'reparacion-motherboards',
+    video: videos.motherboardB850,
     cover: moboMsiTomahawk,
     name: 'Motherboards',
     seoTitle: 'Reparación de motherboards de PC y notebook | Reballing Temperley',
@@ -207,6 +214,7 @@ export const services: Service[] = [
   },
   {
     slug: 'servicio-tecnico-pc-escritorio',
+    video: videos.pcMantenimiento,
     cover: pcThermaltake,
     name: 'PC de escritorio',
     seoTitle: 'Servicio técnico de PC de escritorio | Reballing Temperley',
@@ -244,6 +252,7 @@ export const services: Service[] = [
   },
   {
     slug: 'diagnostico-electronico',
+    video: videos.osciloscopioConsumo,
     cover: diagSiglentDoble,
     name: 'Diagnóstico a nivel componente',
     seoTitle: 'Diagnóstico electrónico a nivel componente | Reballing Temperley',
