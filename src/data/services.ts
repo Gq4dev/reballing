@@ -1,3 +1,8 @@
+import type { ImageMetadata } from 'astro';
+import pcFroznBlanco from '../assets/pc/pc-frozn-blanco-taichi.jpg';
+import pcFroznRojo from '../assets/pc/pc-frozn-rojo-msi-rtx.jpg';
+import pcThermaltake from '../assets/pc/pc-thermaltake-rgb-gigabyte.jpg';
+
 export interface Faq {
   q: string;
   a: string;
@@ -17,6 +22,8 @@ export interface Service {
   /** Heading for the symptoms list. Defaults to "Fallas que reparamos". */
   symptomsTitle?: string;
   symptoms: string[];
+  /** Optional photo gallery of real work for this service. */
+  gallery?: { src: ImageMetadata; alt: string }[];
   process: { title: string; text: string }[];
   faqs: Faq[];
 }
@@ -153,6 +160,11 @@ export const services: Service[] = [
       'Actualización de hardware: memoria, SSD, placa de video y fuente',
       'Revisión de compatibilidad entre componentes',
       'PC lenta, que se cuelga o se reinicia',
+    ],
+    gallery: [
+      { src: pcFroznRojo, alt: 'PC gamer con placa de video MSI GeForce RTX y disipador Frozn con iluminación roja' },
+      { src: pcFroznBlanco, alt: 'Disipador Frozn blanco y placa de video Radeon Taichi con iluminación violeta' },
+      { src: pcThermaltake, alt: 'PC en gabinete Thermaltake con ventiladores RGB y placa de video Gigabyte GeForce RTX' },
     ],
     process: [
       { title: 'Revisión', text: 'Revisamos el estado general del equipo, temperaturas y componentes.' },

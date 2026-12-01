@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import { Image } from 'astro:assets';
 import FaqList from '../../components/FaqList.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { primaryContact } from '../../config/site';
@@ -59,6 +60,21 @@ const schemas = [
       </ul>
     </div>
   </section>
+
+  {service.gallery && service.gallery.length > 0 && (
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <h2>Algunos de nuestros trabajos</h2>
+        </div>
+        <div class="service-gallery">
+          {service.gallery.map((g) => (
+            <Image src={g.src} alt={g.alt} widths={[400, 700]} sizes="(min-width: 960px) 33vw, 100vw" format="webp" quality={78} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <section>
     <div class="container">
