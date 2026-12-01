@@ -5,6 +5,7 @@ import labPhoto from '../assets/equipos/lab-osciloscopios-siglent-logo.jpg';
 import heroBoardPhoto from '../assets/equipos/hero-placa-integrados.jpg';
 import eqMedicion from '../assets/equipos/osciloscopio-siglent-medicion.jpg';
 import eqMicroscopio from '../assets/equipos/microscopio-rf4.jpg';
+import trainingPhoto from '../assets/capacitacion/capacitacion-puestos-trabajo.jpg';
 import YouTubeLite from '../components/YouTubeLite.astro';
 import { videos } from '../data/videos';
 import Icon from '../components/Icon.astro';
@@ -184,8 +185,10 @@ const equipmentList = [
 
   <section id="capacitacion">
     <div class="container">
-      <div class="cta-band">
+      <div class="cta-band training-band">
         <div class="box">
+          <Image class="training-band-photo" src={trainingPhoto} alt="Alumnos practicando en los puestos del laboratorio durante una capacitación" widths={[480, 800]} sizes="(min-width: 960px) 40vw, 100vw" format="webp" quality={78} />
+          <div>
           <span class="eyebrow">Nuevo · Online y presencial</span>
           <h2><span class="text-silver">Capacitación personalizada</span> <span class="text-accent">de reballing</span></h2>
           <p class="muted">

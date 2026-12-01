@@ -1,5 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import flyer from '../assets/capacitacion/capacitacion-flyer.jpg';
+import photoStations from '../assets/capacitacion/capacitacion-puestos-trabajo.jpg';
+import photoMicroscopes from '../assets/capacitacion/capacitacion-microscopios.jpg';
+import photoBga from '../assets/capacitacion/capacitacion-estacion-bga.jpg';
 import Icon from '../components/Icon.astro';
 import FaqList from '../components/FaqList.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -38,6 +43,12 @@ const faqs: Faq[] = [
   { q: '¿A qué equipos se aplica lo que aprendo?', a: 'A toda variedad de equipos con chips BGA: notebooks, placas de video, motherboards, equipos médicos, ECU y mucho más.' },
 ];
 
+const gallery = [
+  { src: photoStations, alt: 'Alumnos trabajando con microscopios en los puestos del laboratorio de Reballing Temperley' },
+  { src: photoMicroscopes, alt: 'Práctica de soldadura bajo microscopio durante una capacitación de reballing' },
+  { src: photoBga, alt: 'Uso de la estación de retrabajo BGA Seamark ZM-R5830 en la capacitación' },
+];
+
 const trainingVideos = [videos.capacitacionDia1, videos.capacitacionDia2];
 
 const schemas = [
@@ -53,7 +64,8 @@ const schemas = [
 
 <Base title={title} description={description} schemas={schemas}>
   <section class="hero">
-    <div class="container">
+    <div class="container training-hero">
+      <div>
       <nav class="breadcrumbs" aria-label="Ruta de navegación">
         <ol>
           <li><a href="/">Inicio</a></li>
@@ -72,6 +84,8 @@ const schemas = [
       <div class="hero-actions">
         <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> {cta.label}</a>
       </div>
+      </div>
+      <Image class="training-flyer" src={flyer} alt="Flyer de la capacitación personalizada de reballing, modalidad online y presencial" widths={[400, 700]} sizes="(min-width: 960px) 30vw, 90vw" format="webp" quality={80} loading="eager" />
     </div>
   </section>
 
@@ -99,6 +113,20 @@ const schemas = [
             <h3>{p.title}</h3>
             <p>{p.text}</p>
           </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Aprendé en nuestro laboratorio</h2>
+        <p class="muted">Práctica real con microscopios, estaciones de soldadura y estación de retrabajo BGA.</p>
+      </div>
+      <div class="service-gallery is-mixed">
+        {gallery.map((g) => (
+          <Image src={g.src} alt={g.alt} widths={[400, 700]} sizes="(min-width: 960px) 33vw, 100vw" format="webp" quality={78} />
         ))}
       </div>
     </div>
