@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import heroGpus from '../assets/hero-gpus.jpg';
+---
+
+<div class="bga-panel" data-bga-viewer data-mode="exploded">
+  <!-- Fallback: only shown when WebGL is unavailable (lazy, so it is not downloaded otherwise). -->
+  <Image
+    class="bga-fallback"
+    src={heroGpus}
+    alt="Placas de video de alta gama listas para reparación"
+    widths={[480, 824]}
+    sizes="(min-width: 960px) 45vw, 100vw"
+    format="webp"
+    quality={80}
+    loading="lazy"
+  />
+
+  <p class="bga-loading" aria-hidden="true"><span class="bga-dot"></span> Cargando modelo 3D…</p>
+
+  <div class="bga-stage" data-bga-stage></div>
+
+  <div class="bga-hud-top" aria-hidden="true">
+    <span class="bga-pill">
+      <span class="bga-dot" data-hud-dot></span>
+      <span data-hud-label>Vista explosiva BGA</span>
+    </span>
+    <span class="bga-pill">Matriz: <strong>13×13 BGA</strong></span>
+  </div>
+
+  <div class="bga-hud-bottom" hidden data-hud-controls>
+    <div class="bga-actions" role="group" aria-label="Vista del modelo 3D">
+      <button type="button" class="bga-btn" data-toggle="exploded" aria-pressed="true">⚡ Vista explosiva</button>
+      <button type="button" class="bga-btn" data-toggle="thermal" aria-pressed="false">🌡️ Cámara térmica</button>
+    </div>
+    <span class="bga-pill bga-hint">Arrastrá o mové el cursor para rotar</span>
+  </div>
+</div>
+
+<script>
+  function supportsWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }
+
+  const LABELS = {
+    thermal: 'Térmica · hotspot detectado',
+    exploded: 'Vista explosiva BGA',
+    nominal: 'Ensamble nominal PCB',
+  };
+
+  async function init(root: HTMLElement) {
+    if (!supportsWebGL()) {
+      root.classList.add('no-webgl');
+      return;
+    }
+    const stage = root.querySelector<HTMLElement>('[data-bga-stage]')!;
+    const controls = root.querySelector<HTMLElement>('[data-hud-controls]')!;
+    const label = root.querySelector<HTMLElement>('[data-hud-label]')!;
+    const btnExploded = root.querySelector<HTMLButtonElement>('[data-toggle="exploded"]')!;
+    const btnThermal = root.querySelector<HTMLButtonElement>('[data-toggle="thermal"]')!;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const state = { exploded: true, thermal: false };
+
+    function update() {
+      const mode = state.thermal ? 'thermal' : state.exploded ? 'exploded' : 'nominal';
+      root.dataset.mode = mode;
+      label.textContent = LABELS[mode];
+      btnExploded.setAttribute('aria-pressed', String(state.exploded));
+      btnThermal.setAttribute('aria-pressed', String(state.thermal));
+    }
+
+    btnExploded.addEventListener('click', () => {
+      state.exploded = !state.exploded;
+      if (!state.exploded) state.thermal = false;
+      update();
+    });
+    btnThermal.addEventListener('click', () => {
+      state.thermal = !state.thermal;
+      if (state.thermal) state.exploded = true;
+      update();
+    });
+
+    // three.js is loaded lazily so it never blocks the first paint (LCP).
+    try {
+      const { mountSceneB } = await import('../scripts/bga-scene-b');
+      mountSceneB(stage, state, { reducedMotion });
+    } catch {
+      root.classList.add('no-webgl');
+      return;
+    }
+    // Wait one frame so the first render is on the canvas before fading in.
+    requestAnimationFrame(() => root.classList.add('is-ready'));
+    controls.hidden = false;
+    update();
+  }
+
+  const idle = (cb: () => void) =>
+    'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 2000 }) : setTimeout(cb, 600);
+
+  document.querySelectorAll<HTMLElement>('[data-bga-viewer]').forEach((root) => {
+    const io = new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        obs.disconnect();
+        idle(() => init(root));
+      }
+    });
+    io.observe(root);
+  });
+</script>

@@ -1,16 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
-import heroGpus from '../assets/hero-gpus.jpg';
-import labPhoto from '../assets/lab.jpg';
+import labPhoto from '../assets/equipos/lab-osciloscopios-siglent-logo.jpg';
+import eqMedicion from '../assets/equipos/osciloscopio-siglent-medicion.jpg';
+import eqSenal from '../assets/equipos/osciloscopio-siglent-senal-cian.jpg';
+import YouTubeLite from '../components/YouTubeLite.astro';
+import { videos } from '../data/videos';
 import Icon from '../components/Icon.astro';
 import ProofBar from '../components/ProofBar.astro';
 import FaqList from '../components/FaqList.astro';
 import CtaBand from '../components/CtaBand.astro';
+import HeroBga3D from '../components/HeroBga3D.astro';
+import BentoServices from '../components/BentoServices.astro';
+import PreDiagnosis from '../components/PreDiagnosis.astro';
 import { site, primaryContact } from '../config/site';
-import { services, generalFaqs } from '../data/services';
+import { generalFaqs } from '../data/services';
 import { testimonials } from '../data/testimonials';
-import { faqSchema } from '../lib/schema';
+import { faqSchema, videoSchema } from '../lib/schema';
 
 const cta = primaryContact();
 const title = 'Reballing Temperley | Reparación de placas de video y notebooks gamer';
@@ -18,14 +24,35 @@ const description =
   'Servicio técnico especializado en reparación de placas de video, notebooks gamer y motherboards. Reballing y diagnóstico a nivel componente en Temperley, zona sur.';
 
 const reasons = [
-  { title: 'Laboratorio propio', text: 'Estación de retrabajo BGA, microscopio, fuente de laboratorio e instrumental de medición profesional.' },
-  { title: 'Diagnóstico a nivel componente', text: 'Encontramos el componente exacto que falla. No cambiamos piezas a ciegas.' },
-  { title: 'Presupuesto antes de reparar', text: 'Te explicamos la falla y el costo antes de tocar el equipo.' },
-  { title: 'Trabajo documentado', text: `Más de ${site.stats.youtubeVideos} reparaciones publicadas en YouTube. Podés ver cómo trabajamos.` },
+  { title: 'Laboratorio propio', text: 'Osciloscopios, microscopio, estación de retrabajo BGA e instrumental de medición profesional.' },
+  { title: 'Diagnóstico a nivel componente', text: 'Ubicamos el componente que falla para reparar solo lo necesario.' },
+  { title: 'Presupuesto antes de reparar', text: 'Te explicamos la falla y el costo antes de avanzar con la reparación.' },
+  { title: 'Envíos', text: site.shippingLabel },
+];
+
+const featured = videos.rogRtx3070Ti;
+const shorts = [videos.tarjetasGraficas, videos.notebooksGamers, videos.rtx3090Ventus];
+
+const equipment = [
+  { src: eqMedicion, alt: 'Osciloscopio Siglent SDS2104X Plus midiendo una señal en el laboratorio', caption: 'Osciloscopio Siglent SDS2104X Plus' },
+  { src: eqSenal, alt: 'Análisis de una señal de alta frecuencia en el osciloscopio', caption: 'Análisis de señales de alta frecuencia' },
+];
+const equipmentList = [
+  'Osciloscopios Siglent SDS2104X Plus y SDS2302',
+  'Osciloscopio Rigol DHO804',
+  'Microscopio estereoscópico RF4',
+  'Estación de retrabajo BGA',
 ];
 ---
 
-<Base title={title} description={description} schemas={[faqSchema(generalFaqs)]}>
+<Base
+  title={title}
+  description={description}
+  schemas={[
+    faqSchema(generalFaqs),
+    ...[featured, ...shorts].map((v) => videoSchema(v, new URL(v.thumb.src, Astro.site ?? Astro.url.origin).href)),
+  ]}
+>
   <section class="hero hero-3d">
     <div class="hero-bg" aria-hidden="true">
       <div class="grid-floor"></div>
@@ -40,27 +67,18 @@ const reasons = [
     <div class="container hero-grid">
       <div>
         <span class="eyebrow">Servicio técnico especializado · {site.areaLabel}</span>
-        <h1>Reparación de placas de video, notebooks gamer y motherboards</h1>
+        <h1>Reparación profesional de placas de video, notebooks gamer y motherboards</h1>
         <p class="lead">
-          Reparación electrónica avanzada con diagnóstico a nivel componente. Reballing de GPU, microsoldadura y
-          recuperación de placas que otros dieron por perdidas.
+          Reparación electrónica avanzada con diagnóstico a nivel componente: reballing de GPU, microsoldadura y
+          reparación de placas en nuestro laboratorio.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="chat" size={20} /> {cta.label}</a>
-          <a class="btn btn-ghost" href="#servicios">Ver servicios</a>
+          <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> {cta.label}</a>
+          <a class="btn btn-ghost" href="#prediagnostico">Pre-diagnóstico online</a>
         </div>
       </div>
-      <div class="hero-visual gpu-stage">
-        <Image
-          src={heroGpus}
-          alt="Placas de video de alta gama listas para reparación"
-          widths={[480, 824]}
-          sizes="(min-width: 960px) 45vw, 100vw"
-          format="webp"
-          quality={80}
-          loading="eager"
-          fetchpriority="high"
-        />
+      <div>
+        <HeroBga3D />
       </div>
     </div>
     <div class="container">
@@ -72,33 +90,35 @@ const reasons = [
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Servicios</span>
-        <h2>Reparamos lo que otros no pueden</h2>
+        <h2>Servicios de reparación especializados</h2>
         <p class="muted">Especialistas en hardware de alto rendimiento y reparación de placas a nivel componente.</p>
       </div>
-      <div class="grid-cards">
-        {services.map((s) => (
-          <a class="card" href={`/servicios/${s.slug}/`}>
-            <Icon name={s.icon} size={34} />
-            <h3>{s.name}</h3>
-            <p>{s.summary}</p>
-            <span class="more">Ver más →</span>
-          </a>
-        ))}
-      </div>
+      <BentoServices />
     </div>
   </section>
 
-  <section>
+  <section id="prediagnostico">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Pre-diagnóstico en 3 pasos</span>
+        <h2>Contanos qué le pasa a tu equipo</h2>
+        <p class="muted">Elegí el equipo y el síntoma. Armamos una ficha técnica lista para enviarnos y agilizar tu consulta.</p>
+      </div>
+      <PreDiagnosis />
+    </div>
+  </section>
+
+  <section id="laboratorio">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Por qué elegirnos</span>
-        <h2>Electrónica avanzada, no cambio de piezas</h2>
+        <h2>Un laboratorio preparado para reparar a nivel componente</h2>
       </div>
       <div class="split">
         <Image
           class="split-media"
           src={labPhoto}
-          alt="Puesto de trabajo del laboratorio con microscopio, estación de soldado y placa en reparación"
+          alt="Osciloscopios Siglent en el laboratorio de Reballing Temperley"
           widths={[480, 820]}
           sizes="(min-width: 960px) 45vw, 100vw"
           format="webp"
@@ -117,29 +137,57 @@ const reasons = [
     </div>
   </section>
 
-  <section class="section-alt">
-    <div class="container hero-grid">
-      <div>
-        <span class="eyebrow">Mirá cómo trabajamos</span>
-        <h2>{site.stats.youtubeVideos} reparaciones documentadas en YouTube</h2>
+  <section class="section-alt" id="youtube">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Nuestro canal de YouTube</span>
+        <h2>Mirá cómo trabajamos</h2>
         <p class="muted">
-          Desde {site.stats.youtubeSince} publicamos nuestras reparaciones paso a paso: diagnóstico, reballing,
-          microsoldadura y pruebas finales. Transparencia total sobre el trabajo que hacemos.
+          Desde {site.stats.youtubeSince} compartimos en YouTube reparaciones, diagnósticos, capacitaciones y pruebas
+          de equipos. Ya son más de {site.stats.youtubeVideos} videos.
         </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href={site.social.youtube} target="_blank" rel="noopener"><Icon name="youtube" size={20} /> Ir al canal</a>
-          <a class="btn btn-ghost" href={site.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={20} /> Instagram</a>
+      </div>
+      <div class="video-grid">
+        <div class="video-featured">
+          <YouTubeLite video={featured} sizes="(min-width: 960px) 55vw, 100vw" />
+        </div>
+        <div class="video-shorts">
+          {shorts.map((v) => <YouTubeLite video={v} sizes="(min-width: 960px) 14vw, 33vw" />)}
         </div>
       </div>
-      <div class="card">
-        <Icon name="box" size={34} />
-        <h3>Envíos</h3>
-        <p>{site.shippingLabel}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={site.social.youtube} target="_blank" rel="noopener"><Icon name="youtube" size={20} /> Ver el canal completo</a>
+        <a class="btn btn-ghost" href={site.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={20} /> Instagram</a>
       </div>
     </div>
   </section>
 
-  <section>
+  <section id="equipamiento">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Equipamiento</span>
+        <h2>Nuestros equipos de laboratorio</h2>
+        <p class="muted">Instrumental de medición y retrabajo profesional para diagnosticar y reparar con precisión.</p>
+      </div>
+      <div class="equipment-grid">
+        {equipment.map((eq) => (
+          <figure class="equipment-item">
+            <Image src={eq.src} alt={eq.alt} widths={[480, 800]} sizes="(min-width: 960px) 36vw, 100vw" format="webp" quality={78} />
+            <figcaption>{eq.caption}</figcaption>
+          </figure>
+        ))}
+        <div class="card equipment-list">
+          <Icon name="scope" size={32} />
+          <h3>En el laboratorio</h3>
+          <ul class="check-list">
+            {equipmentList.map((item) => <li><Icon name="check" size={18} /> {item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="capacitacion">
     <div class="container">
       <div class="cta-band">
         <div class="box">
@@ -176,7 +224,7 @@ const reasons = [
     </section>
   )}
 
-  <section>
+  <section id="faq">
     <div class="container">
       <div class="section-head">
         <span class="eyebrow">Preguntas frecuentes</span>
@@ -186,5 +234,5 @@ const reasons = [
     </div>
   </section>
 
-  <CtaBand />
+  <CtaBand id="contacto" />
 </Base>

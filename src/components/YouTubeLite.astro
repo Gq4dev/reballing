@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import type { Video } from '../data/videos';
+
+interface Props {
+  video: Video;
+  /** Display width hint for responsive thumbnails. */
+  sizes?: string;
+}
+
+const { video, sizes = '(min-width: 960px) 30vw, 100vw' } = Astro.props;
+const watchUrl = video.vertical
+  ? `https://www.youtube.com/shorts/${video.id}`
+  : `https://www.youtube.com/watch?v=${video.id}`;
+---
+
+<figure class:list={['yt', { 'yt-vertical': video.vertical }]}>
+  <div class="yt-frame">
+    <button type="button" class="yt-play" data-yt-id={video.id} data-yt-title={video.title} aria-label={`Reproducir: ${video.title}`}>
+      <Image
+        src={video.thumb}
+        alt=""
+        widths={video.vertical ? [270, 540] : [480, 960]}
+        sizes={sizes}
+        format="webp"
+        quality={75}
+      />
+      <span class="yt-icon" aria-hidden="true">
+        <svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3.3 34 .3 34 .3s-21.3 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 12.9.1 24 .1 24s0 11.1 1.4 16.3a8.5 8.5 0 0 0 6 6C12.7 47.7 34 47.7 34 47.7s21.3 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35.1 67.9 24 67.9 24s0-11.1-1.4-16.3z" fill="#f00"/><path d="M45 24 27 14v20z" fill="#fff"/></svg>
+      </span>
+    </button>
+  </div>
+  <figcaption>
+    <a href={watchUrl} target="_blank" rel="noopener">{video.title}</a>
+  </figcaption>
+</figure>
+
+<script>
+  // Swap the thumbnail for the privacy-enhanced YouTube player on click.
+  document.querySelectorAll<HTMLButtonElement>('.yt-play').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.ytId}?autoplay=1&rel=0`;
+      iframe.title = btn.dataset.ytTitle ?? 'Video de YouTube';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      btn.replaceWith(iframe);
+    });
+  });
+</script>
