@@ -6,6 +6,19 @@ import placaNotebookChipsRetirados from '../assets/trabajos/placa-notebook-gpu-v
 import cpuBgaRetirado from '../assets/trabajos/cpu-bga-retirado.jpg';
 import osciloscopioI2c from '../assets/trabajos/osciloscopio-decodificacion-i2c.jpg';
 import osciloscopioSenal from '../assets/equipos/osciloscopio-siglent-senal-cian.jpg';
+import moboMsiTomahawk from '../assets/trabajos/mobo-msi-tomahawk.jpg';
+import moboTomahawkDetalle from '../assets/trabajos/mobo-tomahawk-detalle.jpg';
+import moboBancoTrabajo from '../assets/trabajos/mobo-banco-trabajo.jpg';
+import moboB550mPrueba from '../assets/trabajos/mobo-b550m-prueba.jpg';
+import moboEtapaAlimentacion from '../assets/trabajos/mobo-etapa-alimentacion.jpg';
+import moboPuenteReparacion from '../assets/trabajos/mobo-puente-reparacion.jpg';
+import diagSiglentLogo from '../assets/trabajos/diag-siglent-logo.jpg';
+import diagSiglentDoble from '../assets/trabajos/diag-siglent-doble.jpg';
+import diagRigol from '../assets/trabajos/diag-rigol.jpg';
+import diagSiglentSenal from '../assets/trabajos/diag-siglent-senal.jpg';
+import diagBancoOsciloscopios from '../assets/trabajos/diag-banco-osciloscopios.jpg';
+import diagPuestoMedicion from '../assets/trabajos/diag-puesto-medicion.jpg';
+import diagInstekAnalogico from '../assets/trabajos/diag-instek-analogico.jpg';
 import gpuGalaxLogo from '../assets/trabajos/gpu-galax-logo.jpg';
 import gpuRogStrix from '../assets/trabajos/gpu-rog-strix.jpg';
 import gpuEvga3060ti from '../assets/trabajos/gpu-evga-3060ti.jpg';
@@ -168,6 +181,14 @@ export const services: Service[] = [
       'Pines del zócalo del procesador dañados',
       'Puertos USB, red o audio que dejaron de funcionar',
     ],
+    gallery: [
+      { src: moboMsiTomahawk, alt: 'Motherboard MSI MAG Tomahawk en el banco de trabajo' },
+      { src: moboTomahawkDetalle, alt: 'Detalle del disipador de una motherboard MSI Tomahawk' },
+      { src: moboBancoTrabajo, alt: 'Motherboard de PC en reparación en el banco de trabajo' },
+      { src: moboB550mPrueba, alt: 'Motherboard MSI B550M-A PRO en prueba con placa de video' },
+      { src: moboEtapaAlimentacion, alt: 'Etapa de alimentación (VRM) de una motherboard' },
+      { src: moboPuenteReparacion, alt: 'Reparación de placa con puente de cable soldado' },
+    ],
     process: [
       { title: 'Diagnóstico', text: 'Medición de líneas, inyección de tensión y cámara térmica para ubicar cortocircuitos.' },
       { title: 'Presupuesto', text: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
@@ -231,6 +252,13 @@ export const services: Service[] = [
     gallery: [
       { src: osciloscopioI2c, alt: 'Osciloscopio Siglent decodificando la comunicación I2C de una placa' },
       { src: osciloscopioSenal, alt: 'Medición de una señal de alta frecuencia en el osciloscopio' },
+      { src: diagSiglentLogo, alt: 'Osciloscopio Siglent en el laboratorio de Reballing Temperley' },
+      { src: diagSiglentDoble, alt: 'Osciloscopios Siglent midiendo señales con el logo de Reballing Temperley de fondo' },
+      { src: diagRigol, alt: 'Osciloscopio Rigol del laboratorio' },
+      { src: diagSiglentSenal, alt: 'Medición de señales en el osciloscopio Siglent SDS2104X Plus' },
+      { src: diagBancoOsciloscopios, alt: 'Banco de medición con varios osciloscopios y fuente de laboratorio' },
+      { src: diagPuestoMedicion, alt: 'Puesto de medición completo con osciloscopios e instrumental' },
+      { src: diagInstekAnalogico, alt: 'Osciloscopio analógico Instek en el laboratorio' },
     ],
     process: [
       { title: 'Recepción', text: 'Registro del equipo y de la falla reportada.' },
