@@ -6,6 +6,14 @@ import { services } from '../data/services';
 
 const cta = primaryContact();
 const path = Astro.url.pathname;
+
+// Short labels keep the desktop bar on one line.
+const shortLabels: Record<string, string> = { 'diagnostico-electronico': 'Diagnóstico' };
+const links = [
+  ...services.map((s) => ({ href: `/servicios/${s.slug}/`, label: s.name, short: shortLabels[s.slug] ?? s.name })),
+  { href: '/capacitacion-reballing/', label: 'Capacitación', short: 'Capacitación' },
+  { href: '/contacto/', label: 'Contacto', short: 'Contacto' },
+];
 ---
 
 <header class="site-header">
@@ -17,22 +25,21 @@ const path = Astro.url.pathname;
         <span class="bottom">Temperley</span>
       </span>
     </a>
+    <!-- Desktop navigation (a closed <details> hides its content in Chromium, so it cannot hold this nav). -->
+    <nav class="nav-desktop" aria-label="Principal">
+      <ul>
+        {links.map((l) => (
+          <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.short}</a></li>
+        ))}
+      </ul>
+    </nav>
     <details class="nav-toggle">
       <summary aria-label="Abrir menú">Menú</summary>
-      <nav aria-label="Principal">
+      <nav aria-label="Principal (móvil)">
         <ul>
-          {services.map((s) => (
-            <li>
-              <a
-                href={`/servicios/${s.slug}/`}
-                aria-current={path === `/servicios/${s.slug}/` ? 'page' : undefined}
-              >
-                {s.name}
-              </a>
-            </li>
+          {links.map((l) => (
+            <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>
           ))}
-          <li><a href="/capacitacion-reballing/" aria-current={path === '/capacitacion-reballing/' ? 'page' : undefined}>Capacitación</a></li>
-          <li><a href="/contacto/" aria-current={path === '/contacto/' ? 'page' : undefined}>Contacto</a></li>
         </ul>
       </nav>
     </details>
