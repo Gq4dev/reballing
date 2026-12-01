@@ -4,7 +4,7 @@ import heroGpus from '../assets/hero-gpus.jpg';
 ---
 
 <div class="bga-panel" data-bga-viewer data-mode="exploded">
-  <!-- Fallback/poster: visible until WebGL is ready, and when it is unavailable. -->
+  <!-- Fallback: only shown when WebGL is unavailable (lazy, so it is not downloaded otherwise). -->
   <Image
     class="bga-fallback"
     src={heroGpus}
@@ -13,9 +13,10 @@ import heroGpus from '../assets/hero-gpus.jpg';
     sizes="(min-width: 960px) 45vw, 100vw"
     format="webp"
     quality={80}
-    loading="eager"
-    fetchpriority="high"
+    loading="lazy"
   />
+
+  <p class="bga-loading" aria-hidden="true"><span class="bga-dot"></span> Cargando modelo 3D…</p>
 
   <div class="bga-stage" data-bga-stage></div>
 
@@ -53,7 +54,10 @@ import heroGpus from '../assets/hero-gpus.jpg';
   };
 
   async function init(root: HTMLElement) {
-    if (!supportsWebGL()) return;
+    if (!supportsWebGL()) {
+      root.classList.add('no-webgl');
+      return;
+    }
     const stage = root.querySelector<HTMLElement>('[data-bga-stage]')!;
     const controls = root.querySelector<HTMLElement>('[data-hud-controls]')!;
     const label = root.querySelector<HTMLElement>('[data-hud-label]')!;
@@ -82,9 +86,15 @@ import heroGpus from '../assets/hero-gpus.jpg';
     });
 
     // three.js is loaded lazily so it never blocks the first paint (LCP).
-    const { mountSceneB } = await import('../scripts/bga-scene-b');
-    mountSceneB(stage, state, { reducedMotion });
-    root.classList.add('is-ready');
+    try {
+      const { mountSceneB } = await import('../scripts/bga-scene-b');
+      mountSceneB(stage, state, { reducedMotion });
+    } catch {
+      root.classList.add('no-webgl');
+      return;
+    }
+    // Wait one frame so the first render is on the canvas before fading in.
+    requestAnimationFrame(() => root.classList.add('is-ready'));
     controls.hidden = false;
     update();
   }
