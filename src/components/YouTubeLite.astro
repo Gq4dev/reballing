@@ -6,9 +6,11 @@ interface Props {
   video: Video;
   /** Display width hint for responsive thumbnails. */
   sizes?: string;
+  /** Start playing (muted) as soon as the video scrolls into view. */
+  autoplay?: boolean;
 }
 
-const { video, sizes = '(min-width: 960px) 30vw, 100vw' } = Astro.props;
+const { video, sizes = '(min-width: 960px) 30vw, 100vw', autoplay = false } = Astro.props;
 const watchUrl = video.vertical
   ? `https://www.youtube.com/shorts/${video.id}`
   : `https://www.youtube.com/watch?v=${video.id}`;
@@ -16,7 +18,7 @@ const watchUrl = video.vertical
 
 <figure class:list={['yt', { 'yt-vertical': video.vertical }]}>
   <div class="yt-frame">
-    <button type="button" class="yt-play" data-yt-id={video.id} data-yt-title={video.title} aria-label={`Reproducir: ${video.title}`}>
+    <button type="button" class="yt-play" data-yt-id={video.id} data-yt-title={video.title} data-yt-autoplay={autoplay ? "" : undefined} aria-label={`Reproducir: ${video.title}`}>
       <Image
         src={video.thumb}
         alt=""
@@ -36,15 +38,42 @@ const watchUrl = video.vertical
 </figure>
 
 <script>
-  // Swap the thumbnail for the privacy-enhanced YouTube player on click.
+  // Swap the thumbnail for the privacy-enhanced YouTube player.
+  // Default: on click. With data-yt-autoplay: muted, once it scrolls into view
+  // (browsers only allow autoplay without sound).
+  function loadPlayer(btn: HTMLButtonElement, muted: boolean) {
+    const params = new URLSearchParams({ autoplay: '1', rel: '0', playsinline: '1' });
+    if (muted) params.set('mute', '1');
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.ytId}?${params}`;
+    iframe.title = btn.dataset.ytTitle ?? 'Video de YouTube';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+    btn.replaceWith(iframe);
+  }
+
+  const observer =
+    'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              observer?.unobserve(entry.target);
+              const btn = entry.target as HTMLButtonElement;
+              if (btn.isConnected) loadPlayer(btn, true);
+            });
+          },
+          { threshold: 0.5 },
+        )
+      : null;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   document.querySelectorAll<HTMLButtonElement>('.yt-play').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.ytId}?autoplay=1&rel=0`;
-      iframe.title = btn.dataset.ytTitle ?? 'Video de YouTube';
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-      iframe.allowFullscreen = true;
-      btn.replaceWith(iframe);
+      observer?.unobserve(btn);
+      loadPlayer(btn, false);
     });
+    if (btn.hasAttribute('data-yt-autoplay') && observer && !reduceMotion) observer.observe(btn);
   });
 </script>
