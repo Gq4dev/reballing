@@ -16,7 +16,7 @@ const schemas = [
 
 <Base
   title="Contacto | Reballing Temperley - Servicio técnico"
-  description="Contactá a Reballing Temperley para reparar tu placa de video, notebook gamer o motherboard. Consultas por WhatsApp e Instagram."
+  description="Contactá a Reballing Temperley para reparar tu placa de video, notebook gamer o motherboard. Consultas por WhatsApp."
   schemas={schemas}
 >
   <section class="hero">
@@ -31,22 +31,10 @@ const schemas = [
       <p class="lead">Contanos la marca, el modelo y la falla de tu equipo y te respondemos a la brevedad.</p>
 
       <div class="grid-cards" style="margin-top:2.5rem">
-        {wa && (
-          <a class="card" href={wa} target="_blank" rel="noopener">
-            <Icon name="chat" size={32} />
-            <h3>WhatsApp</h3>
-            <p>{site.phone ?? 'Escribinos'}</p>
-          </a>
-        )}
-        <a class="card" href="https://ig.me/m/reballing.temperley" target="_blank" rel="noopener">
-          <Icon name="instagram" size={32} />
-          <h3>Instagram</h3>
-          <p>@reballing.temperley</p>
-        </a>
-        <a class="card" href={site.social.youtube} target="_blank" rel="noopener">
-          <Icon name="youtube" size={32} />
-          <h3>YouTube</h3>
-          <p>@reballingtemperley</p>
+        <a class="card" href={wa} target="_blank" rel="noopener">
+          <Icon name="whatsapp" size={32} />
+          <h3>WhatsApp</h3>
+          <p>{site.whatsappDisplay}</p>
         </a>
         <div class="card">
           <Icon name="pin" size={32} />

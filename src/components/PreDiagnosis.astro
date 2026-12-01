@@ -30,10 +30,9 @@ const devices = [
 ];
 
 const wa = whatsappLink();
-const igDm = 'https://ig.me/m/reballing.temperley';
 ---
 
-<div class="prediag" data-prediag data-whatsapp={site.whatsapp ?? ''} data-instagram={igDm}>
+<div class="prediag" data-prediag data-whatsapp={site.whatsapp}>
   <ol class="prediag-steps" aria-label="Pasos">
     <li data-step-indicator="1" class="is-active"><span>01</span> Equipo</li>
     <li data-step-indicator="2"><span>02</span> Síntoma</li>
@@ -82,18 +81,14 @@ const igDm = 'https://ig.me/m/reballing.temperley';
     <pre class="prediag-ticket" data-ticket aria-live="polite"></pre>
     <div class="hero-actions">
       <button type="button" class="btn btn-ghost" data-copy>Copiar ficha</button>
-      {wa ? (
-        <a class="btn btn-primary" data-send-wa href={wa} target="_blank" rel="noopener"><Icon name="chat" size={20} /> Enviar por WhatsApp</a>
-      ) : (
-        <a class="btn btn-primary" data-send-ig href={igDm} target="_blank" rel="noopener"><Icon name="instagram" size={20} /> Copiar y abrir Instagram</a>
-      )}
+      <a class="btn btn-primary" data-send-wa href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} /> Enviar por WhatsApp</a>
     </div>
     <p class="muted prediag-hint" data-hint hidden>Ficha copiada. Pegala en el chat.</p>
     <button type="button" class="btn btn-ghost prediag-back" data-back="2">← Volver</button>
   </fieldset>
 
   <noscript>
-    <p>Escribinos con la marca, el modelo y la falla de tu equipo: <a href={wa ?? igDm}>{wa ? 'WhatsApp' : 'Instagram'}</a>.</p>
+    <p>Escribinos por <a href={wa}>WhatsApp</a> con la marca, el modelo y la falla de tu equipo.</p>
   </noscript>
 </div>
 
@@ -176,6 +171,5 @@ const igDm = 'https://ig.me/m/reballing.temperley';
     model.addEventListener('input', render);
     notes.addEventListener('input', render);
     root.querySelector('[data-copy]')?.addEventListener('click', copy);
-    root.querySelector('[data-send-ig]')?.addEventListener('click', copy);
   });
 </script>

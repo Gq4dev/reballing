@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { site } from '../config/site';
+import { site, whatsappLink } from '../config/site';
 import { services } from '../data/services';
 
 const year = new Date().getFullYear();
@@ -17,6 +17,7 @@ const year = new Date().getFullYear();
           {site.address.street}, {site.address.locality}, {site.address.region}
         </address>
       )}
+      <p><a href={whatsappLink()} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} /> {site.whatsappDisplay}</a></p>
       {site.phone && <p><a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}>{site.phone}</a></p>}
       {site.email && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}
     </div>

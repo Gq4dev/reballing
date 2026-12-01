@@ -1283,3 +1283,12 @@ section[id] {
 .nav-toggle a.is-active {
   color: var(--accent-2);
 }
+
+/* WhatsApp floating button */
+.contact-fab {
+  background: #25d366;
+  color: #fff;
+}
+.contact-fab:hover {
+  background: #1ebe5b;
+}

@@ -37,7 +37,9 @@ export const site = {
 
   // --- Contact data (pending: fill with real values) ---
   phone: null as string | null, // "+54 11 0000-0000"
-  whatsapp: null as string | null, // digits only with country code, e.g. "5491100000000"
+  // WhatsApp: digits only with country code (used in wa.me links) + display format.
+  whatsapp: '5491131522146',
+  whatsappDisplay: '+54 9 11 3152-2146',
   email: null as string | null,
   address: null as Address | null,
   geo: null as { latitude: number; longitude: number } | null,
@@ -59,14 +61,10 @@ export const site = {
 } as const;
 
 export const whatsappLink = (message = 'Hola, quiero consultar por una reparación.') =>
-  site.whatsapp
-    ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`
-    : null;
+  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 
-/** Primary contact CTA: WhatsApp when configured, Instagram DM otherwise. */
-export const primaryContact = () => {
-  const wa = whatsappLink();
-  return wa
-    ? { href: wa, label: 'Consultar por WhatsApp' }
-    : { href: 'https://ig.me/m/reballing.temperley', label: 'Consultar por Instagram' };
-};
+/** Primary contact CTA: WhatsApp is the only contact channel. */
+export const primaryContact = (message?: string) => ({
+  href: whatsappLink(message),
+  label: 'Consultar por WhatsApp',
+});
