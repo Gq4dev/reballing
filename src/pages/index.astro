@@ -5,6 +5,9 @@ import labPhoto from '../assets/equipos/lab-osciloscopios-siglent-logo.jpg';
 import heroBoardPhoto from '../assets/equipos/hero-placa-integrados.jpg';
 import eqMedicion from '../assets/equipos/osciloscopio-siglent-medicion.jpg';
 import eqMicroscopio from '../assets/equipos/microscopio-rf4.jpg';
+import eqBga from '../assets/equipos/estacion-bga-zm-r5830.jpg';
+import eqBgaMesa from '../assets/equipos/estacion-bga-zm-r5830-mesa.jpg';
+import eqBgaFrente from '../assets/equipos/estacion-bga-zm-r5830-frente.jpg';
 import trainingPhoto from '../assets/capacitacion/capacitacion-puestos-trabajo.jpg';
 import YouTubeLite from '../components/YouTubeLite.astro';
 import { videos } from '../data/videos';
@@ -35,14 +38,11 @@ const featured = videos.rogRtx3070Ti;
 const shorts = [videos.tarjetasGraficas, videos.notebooksGamers, videos.rtx3090Ventus];
 
 const equipment = [
+  { src: eqBga, alt: 'Estación de retrabajo BGA Seamark ZM-R5830 con una placa montada y multímetro en el laboratorio', caption: 'Estación de retrabajo BGA ZM-R5830', featured: true },
   { src: eqMedicion, alt: 'Osciloscopio Siglent SDS2104X Plus midiendo una señal en el laboratorio', caption: 'Osciloscopio Siglent SDS2104X Plus' },
+  { src: eqBgaMesa, alt: 'Mesa de precalentamiento de la estación BGA con stencil y soportes de placa', caption: 'Mesa de precalentamiento y soportes de placa' },
   { src: eqMicroscopio, alt: 'Microscopio estereoscópico RF4 del laboratorio de Reballing Temperley', caption: 'Microscopio estereoscópico RF4' },
-];
-const equipmentList = [
-  'Osciloscopios Siglent SDS2104X Plus y SDS2302',
-  'Osciloscopio Rigol DHO804',
-  'Microscopio estereoscópico RF4',
-  'Estación de retrabajo BGA',
+  { src: eqBgaFrente, alt: 'Panel de control de la estación BGA mostrando el perfil de temperatura', caption: 'Control de perfiles de temperatura' },
 ];
 ---
 
@@ -165,18 +165,11 @@ const equipmentList = [
       </div>
       <div class="equipment-grid">
         {equipment.map((eq) => (
-          <figure class="equipment-item">
+          <figure class:list={['equipment-item', { 'equipment-item--featured': eq.featured }]}>
             <Image src={eq.src} alt={eq.alt} widths={[480, 800]} sizes="(min-width: 960px) 36vw, 100vw" format="webp" quality={78} />
             <figcaption>{eq.caption}</figcaption>
           </figure>
         ))}
-        <div class="card equipment-list">
-          <Icon name="scope" size={32} />
-          <h3>En el laboratorio</h3>
-          <ul class="check-list">
-            {equipmentList.map((item) => <li><Icon name="check" size={18} /> {item}</li>)}
-          </ul>
-        </div>
       </div>
     </div>
   </section>

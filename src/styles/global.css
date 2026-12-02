@@ -1250,10 +1250,23 @@ a.card:hover {
   display: grid;
   gap: 1.2rem;
 }
+@media (min-width: 640px) {
+  .equipment-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
 @media (min-width: 960px) {
   .equipment-grid {
-    grid-template-columns: 1fr 1fr 0.9fr;
+    grid-template-columns: 1.1fr 1fr 1fr;
     align-items: stretch;
+  }
+  .equipment-item--featured {
+    grid-row: span 2;
+  }
+  .equipment-item--featured img {
+    aspect-ratio: auto;
+    flex: 1;
+    min-height: 0;
   }
 }
 .equipment-item {
@@ -1274,10 +1287,6 @@ a.card:hover {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--muted);
-}
-.equipment-list .check-list {
-  grid-template-columns: 1fr;
-  gap: 0.6rem;
 }
 
 /* One-page navigation */
