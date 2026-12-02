@@ -232,8 +232,6 @@ function makeBoardTextures() {
     label(`${rand() > 0.5 ? 'C' : 'R'}${Math.floor(rand() * 900 + 100)}`, x, z, 12);
   }
   label('PCIE_PWR1', 2.2, -1.25, 16);
-  label('RT-LAB GFX REV 1.0', 0.95, 1.75, 22);
-  label('94V-0  E-TEST', 2.4, 1.92, 14);
 
   const map = new CanvasTexture(color);
   map.colorSpace = SRGBColorSpace;
@@ -243,7 +241,7 @@ function makeBoardTextures() {
   return { map, mrMap };
 }
 
-/** Small canvas with laser-etched style text, for chip tops. */
+/** Small canvas for chip tops: optional etched text plus the pin-1 dot. */
 function makeChipTexture(lines: string[], bg: string, fg: string, w = 256, h = 256) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -364,7 +362,7 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
   const memSideMat = track(new MeshStandardMaterial({ color: 0x15171a, roughness: 0.55, metalness: 0.2 }));
   const memTopMat = track(
     new MeshStandardMaterial({
-      map: track(makeChipTexture(['GDDR6', '16Gb 20G', 'RT2026'], '#17191c', '#8b939b', 256, 206)),
+      map: track(makeChipTexture([], '#17191c', '#8b939b', 256, 206)),
       roughness: 0.5,
       metalness: 0.2,
     }),
@@ -379,19 +377,12 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
 
   // --- VRM: chokes, MOSFETs, polymer capacitors ---------------------------
   const chokeSideMat = track(new MeshStandardMaterial({ color: 0x3b3f45, roughness: 0.6, metalness: 0.35 }));
-  const chokeTopMat = track(
-    new MeshStandardMaterial({
-      map: track(makeChipTexture(['R22'], '#43474d', '#d4d8dc', 128, 128)),
-      roughness: 0.55,
-      metalness: 0.3,
-    }),
-  );
   const chokeGeo = track(new BoxGeometry(0.34, 0.26, 0.34));
   const mosGeo = track(new BoxGeometry(0.26, 0.05, 0.2));
   const mosMat = track(new MeshStandardMaterial({ color: 0x111316, roughness: 0.45, metalness: 0.3 }));
   for (const cz of CHOKE_ROWS) {
     for (const cx of CHOKES_X) {
-      const choke = new Mesh(chokeGeo, topTextured(chokeSideMat, chokeTopMat));
+      const choke = new Mesh(chokeGeo, chokeSideMat);
       choke.position.set(cx, BOARD_TOP + 0.13, cz);
       const mos = new Mesh(mosGeo, mosMat);
       mos.position.set(cx, BOARD_TOP + 0.025, cz + (cz < 0 ? -0.36 : 0.36));
@@ -525,7 +516,7 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
   }
   const dieMat = track(
     new MeshStandardMaterial({
-      map: track(makeChipTexture(['BGA-2304', 'RT-LAB A1', '2026'], '#232a33', '#6f7b88')),
+      map: track(makeChipTexture([], '#232a33', '#6f7b88')),
       metalness: 0.9,
       roughness: 0.12,
       emissive: 0xf59e0b,
