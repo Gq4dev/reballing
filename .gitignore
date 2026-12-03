@@ -6,3 +6,11 @@ dist/
 
 .vercel
 .atl/
+
+# Photo panel: secrets, runtime state and the generated /galeria seed
+public/admin/config.local.php
+public/admin/state/
+galeria-seed/
+
+# Client photo archive (kept out of the repo)
+media/

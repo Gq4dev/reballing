@@ -1,0 +1,11 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Only the panel entry point and its static assets are reachable.
+<FilesMatch "^(lib\.php|config\.local\.php|\.htaccess-galeria|.*\.lock|.*\.tmp)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
