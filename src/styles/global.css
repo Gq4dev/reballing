@@ -1420,6 +1420,12 @@ section[id] {
   filter: blur(3px) saturate(0.9);
   transform: scale(1.06);
 }
+/* Home hero photo that must stay recognizable behind the copy */
+.hero-photo--vivid {
+  opacity: 0.7;
+  object-position: 50% 45%;
+  transform: none;
+}
 .hero-photo-fade {
   position: absolute;
   inset: 0;
