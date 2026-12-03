@@ -1426,6 +1426,12 @@ section[id] {
   object-position: 50% 45%;
   transform: none;
 }
+.hero-photo {
+  transition: opacity 0.4s ease;
+}
+.hero-photo.is-pending {
+  opacity: 0;
+}
 .hero-photo-fade {
   position: absolute;
   inset: 0;

@@ -18,6 +18,8 @@ if (!defined('ADMIN_ENTRY')) {
 const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
 const MAX_SOURCE_PIXELS = 64_000_000;
 const MAX_OUTPUT_SIDE = 1600;
+/** The home hero spans the full screen width, so it keeps more pixels than gallery photos. */
+const MAX_HERO_SIDE = 2400;
 const WEBP_QUALITY = 80;
 const MAX_ALT_LENGTH = 200;
 const MAX_LOGIN_FAILURES = 5;
@@ -85,6 +87,17 @@ function load_services(): array
         }
     }
     return $services;
+}
+
+/** Default home hero published by the Astro build in admin/hero.json (shown while no panel photo is set). */
+function load_default_hero(): ?array
+{
+    $raw = @file_get_contents(__DIR__ . DIRECTORY_SEPARATOR . 'hero.json');
+    $hero = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($hero) || !is_string($hero['src'] ?? null) || !preg_match('#^/_astro/[\w.-]+\.webp$#', $hero['src'])) {
+        return null;
+    }
+    return ['src' => $hero['src'], 'w' => (int) ($hero['w'] ?? 0), 'h' => (int) ($hero['h'] ?? 0)];
 }
 
 // ---------------------------------------------------------------------------
@@ -260,7 +273,26 @@ function normalize_gallery(array $data): array
         $services[$slug] = ['photos' => array_values(array_filter($photos, fn ($p) =>
             is_array($p) && is_string($p['file'] ?? null) && preg_match(PHOTO_FILE_PATTERN, $p['file'])))];
     }
-    return ['version' => 1, 'services' => $services];
+    $normalized = ['version' => 1, 'services' => $services];
+    $hero = $data['hero'] ?? null;
+    if (is_array($hero) && is_string($hero['file'] ?? null) && preg_match(PHOTO_FILE_PATTERN, $hero['file'])) {
+        $normalized['hero'] = ['file' => $hero['file'], 'w' => (int) ($hero['w'] ?? 0), 'h' => (int) ($hero['h'] ?? 0)];
+    }
+    return $normalized;
+}
+
+/** Sets (or with null, removes) the home hero photo. Returns the file it replaced, if any. */
+function set_hero(?array $hero): ?string
+{
+    return with_json_file(data_file(), function (array $data) use ($hero) {
+        $data = normalize_gallery($data);
+        $previous = $data['hero']['file'] ?? null;
+        unset($data['hero']);
+        if ($hero !== null) {
+            $data['hero'] = ['file' => $hero['file'], 'w' => $hero['w'], 'h' => $hero['h']];
+        }
+        return [$previous, $data];
+    });
 }
 
 /** Applies $mutate to the photo list of $slug and saves the result. */
@@ -288,7 +320,7 @@ function clean_alt(string $alt): string
  * Validates an uploaded image, fixes phone orientation, resizes it and stores it as WebP.
  * Returns the stored photo entry. Throws RuntimeException with a user-facing message.
  */
-function store_upload(array $file): array
+function store_upload(array $file, int $maxSide = MAX_OUTPUT_SIDE): array
 {
     $name = (string) ($file['name'] ?? 'archivo');
     $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
@@ -324,7 +356,7 @@ function store_upload(array $file): array
 
     try {
         // Resize before rotating so the rotation copy is small (keeps peak memory low).
-        $image = resize_to_fit($image, MAX_OUTPUT_SIDE);
+        $image = resize_to_fit($image, $maxSide);
         if ($info['mime'] === 'image/jpeg') {
             $image = apply_exif_orientation($image, $tmp);
         }
