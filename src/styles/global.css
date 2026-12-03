@@ -1402,29 +1402,175 @@ section[id] {
 }
 
 /* Service photo gallery */
+/* Service gallery: carousel on phones, grid with "see all" from 760px */
 .service-gallery {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.25rem;
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
-.service-gallery img.is-landscape {
-  aspect-ratio: 4 / 3;
+.service-gallery::-webkit-scrollbar {
+  display: none;
+}
+.gallery-item {
+  flex: 0 0 84%;
+  scroll-snap-align: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.gallery-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .service-gallery img {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: var(--radius);
   border: 1px solid var(--border);
+  transition: transform 0.3s ease;
 }
-
+.service-gallery img.is-landscape,
 .service-gallery.is-mixed img {
   aspect-ratio: 4 / 3;
 }
+.gallery-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.gallery-counter {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.gallery-more {
+  display: none;
+}
 @media (min-width: 760px) {
   .service-gallery {
+    display: grid;
     grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .gallery-item:hover img {
+    transform: scale(1.03);
+  }
+  .service-gallery:not(.is-expanded) .gallery-item.is-extra {
+    display: none;
+  }
+  .gallery-counter {
+    display: none;
+  }
+  .gallery-more {
+    display: inline-flex;
+  }
+}
+
+/* Full-screen photo viewer */
+.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #030509;
+  color: var(--text);
+}
+.lightbox[open] {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+.lightbox::backdrop {
+  background: transparent;
+}
+.lightbox-figure {
+  grid-column: 2;
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  justify-items: center;
+  padding: 3.5rem 0 1rem;
+  min-width: 0;
+}
+.lightbox-img {
+  max-width: 100%;
+  max-height: calc(100dvh - 8rem);
+  object-fit: contain;
+  border-radius: 8px;
+  user-select: none;
+}
+.lightbox-caption {
+  max-width: 60ch;
+  padding: 0.75rem 1rem 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.lightbox-counter {
+  position: absolute;
+  top: 1rem;
+  left: 1.25rem;
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lightbox-btn {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 0.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.lightbox-btn:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.lightbox-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.25rem;
+  font-size: 1.1rem;
+}
+.lightbox-prev { grid-column: 1; }
+.lightbox-next { grid-column: 3; }
+html.has-lightbox {
+  overflow: hidden;
+}
+@media (max-width: 759px) {
+  /* Phones: swipe instead of side arrows, photo uses the full width */
+  .lightbox-prev,
+  .lightbox-next {
+    display: none;
+  }
+  .lightbox-figure {
+    padding-inline: 0.5rem;
   }
 }
 
@@ -1461,6 +1607,16 @@ section[id] {
   }
   .hero-photo--vivid {
     object-position: 38% 30%;
+  }
+  /* Service pages: show the whole brand logo across the screen, behind the title */
+  .hero-photo--blur {
+    top: 5.5rem;
+    height: auto;
+    aspect-ratio: 1600 / 882;
+    transform: scale(1.12);
+    opacity: 0.65;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%);
   }
 }
 .hero-photo {
