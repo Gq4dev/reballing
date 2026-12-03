@@ -22,6 +22,7 @@ const WEBP_QUALITY = 80;
 const MAX_ALT_LENGTH = 200;
 const MAX_LOGIN_FAILURES = 5;
 const LOCKOUT_SECONDS = 15 * 60;
+const MAX_GLOBAL_FAILURES_PER_HOUR = 50;
 const SESSION_IDLE_SECONDS = 2 * 60 * 60;
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_FILE_PATTERN = '/^[a-f0-9]{24}\.webp$/';
@@ -100,9 +101,10 @@ function start_session(): void
         'path' => '/admin/',
         'secure' => $secure,
         'httponly' => true,
-        'samesite' => 'Strict',
+        'samesite' => 'Lax', // CSRF is covered by the token; Strict logs out when opened from a link.
     ]);
     ini_set('session.use_strict_mode', '1');
+    ini_set('session.gc_maxlifetime', (string) SESSION_IDLE_SECONDS);
     session_start();
 
     if (!empty($_SESSION['auth'])) {
@@ -147,9 +149,15 @@ function take_flashes(): array
     return $messages;
 }
 
+/** Throttling key: the IPv4 address, or the /64 prefix for IPv6 (one host usually owns a whole /64). */
 function client_key(): string
 {
-    return hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    $packed = @inet_pton($ip);
+    if ($packed !== false && strlen($packed) === 16) {
+        $ip = bin2hex(substr($packed, 0, 8)) . '::/64';
+    }
+    return hash('sha256', $ip);
 }
 
 /** Runs $fn with an exclusive lock on a JSON file and persists what it returns (null = no write). */
@@ -161,8 +169,12 @@ function with_json_file(string $file, callable $fn)
     }
     try {
         $raw = is_file($file) ? file_get_contents($file) : '';
-        $data = $raw ? json_decode($raw, true) : null;
-        [$result, $newData] = $fn(is_array($data) ? $data : []);
+        $data = $raw ? json_decode($raw, true) : [];
+        if (!is_array($data)) {
+            // Writing would replace every other service's photos with an empty list.
+            throw new RuntimeException('El archivo de datos (' . basename($file) . ') está dañado. Avisá al desarrollador.');
+        }
+        [$result, $newData] = $fn($data);
         if ($newData !== null) {
             $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
             $json = json_encode($newData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -178,41 +190,51 @@ function with_json_file(string $file, callable $fn)
     }
 }
 
-/** Returns seconds left in the lockout for this client (0 when allowed to try). */
-function login_lockout_remaining(): int
+/**
+ * Checks the lockout, verifies the password and records the result under ONE lock, so parallel
+ * requests cannot all slip past the limit. Returns ['ok' => bool, 'wait' => seconds locked].
+ */
+function attempt_login(string $password, string $hash): array
 {
     $file = state_dir() . DIRECTORY_SEPARATOR . 'login.json';
-    return with_json_file($file, function (array $data) {
-        $entry = $data[client_key()] ?? null;
-        $remaining = is_array($entry) ? (int) ($entry['until'] ?? 0) - time() : 0;
-        return [max(0, $remaining), null];
-    });
-}
-
-function record_login_result(bool $success): void
-{
-    $file = state_dir() . DIRECTORY_SEPARATOR . 'login.json';
-    with_json_file($file, function (array $data) use ($success) {
-        $key = client_key();
+    return with_json_file($file, function (array $data) use ($password, $hash) {
         $now = time();
-        foreach ($data as $k => $entry) {
-            if (!is_array($entry) || (($entry['until'] ?? 0) < $now && ($entry['last'] ?? 0) < $now - LOCKOUT_SECONDS)) {
-                unset($data[$k]);
+        $key = client_key();
+        $clients = is_array($data['clients'] ?? null) ? $data['clients'] : [];
+        foreach ($clients as $k => $entry) {
+            if (!is_array($entry) || ((int) ($entry['until'] ?? 0) < $now && (int) ($entry['last'] ?? 0) < $now - LOCKOUT_SECONDS)) {
+                unset($clients[$k]);
             }
         }
-        if ($success) {
-            unset($data[$key]);
+        // Recent failures from everyone: caps attacks spread over many addresses.
+        $global = array_values(array_filter(
+            is_array($data['global'] ?? null) ? $data['global'] : [],
+            fn ($t) => is_int($t) && $t > $now - 3600
+        ));
+
+        $wait = max((int) ($clients[$key]['until'] ?? 0) - $now, 0);
+        if ($wait === 0 && count($global) >= MAX_GLOBAL_FAILURES_PER_HOUR) {
+            $wait = $global[0] + 3600 - $now;
+        }
+        if ($wait > 0) {
+            return [['ok' => false, 'wait' => $wait], ['clients' => $clients, 'global' => $global]];
+        }
+
+        $ok = password_verify($password, $hash);
+        if ($ok) {
+            unset($clients[$key]);
         } else {
-            $entry = $data[$key] ?? ['count' => 0, 'until' => 0];
+            $entry = $clients[$key] ?? ['count' => 0, 'until' => 0];
             $entry['count'] = (int) $entry['count'] + 1;
             $entry['last'] = $now;
             if ($entry['count'] >= MAX_LOGIN_FAILURES) {
                 $entry['until'] = $now + LOCKOUT_SECONDS;
                 $entry['count'] = 0;
             }
-            $data[$key] = $entry;
+            $clients[$key] = $entry;
+            $global[] = $now;
         }
-        return [null, $data];
+        return [['ok' => $ok, 'wait' => 0], ['clients' => $clients, 'global' => $global]];
     });
 }
 

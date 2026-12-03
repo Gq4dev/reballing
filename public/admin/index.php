@@ -22,8 +22,8 @@ try {
 if (empty($config['password_hash'])) {
     $setupError = 'Falta configurar la contraseña del panel (admin/config.local.php).';
 }
-if (!function_exists('imagewebp')) {
-    $setupError = 'El servidor no tiene soporte para imágenes WebP (extensión GD).';
+if (!function_exists('imagewebp') || !class_exists('finfo') || !function_exists('mb_substr')) {
+    $setupError = 'Al servidor le faltan extensiones de PHP (GD con WebP, fileinfo o mbstring).';
 }
 
 start_session();
@@ -52,14 +52,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $setupError === null) {
     $action = (string) ($_POST['action'] ?? '');
 
     if ($action === 'login') {
-        $remaining = login_lockout_remaining();
-        if ($remaining > 0) {
-            flash('Demasiados intentos. Esperá ' . (int) ceil($remaining / 60) . ' minutos.', 'error');
+        $login = attempt_login((string) ($_POST['password'] ?? ''), (string) $config['password_hash']);
+        if ($login['wait'] > 0) {
+            flash('Demasiados intentos. Esperá ' . (int) ceil($login['wait'] / 60) . ' minutos.', 'error');
             back();
         }
-        $ok = password_verify((string) ($_POST['password'] ?? ''), (string) $config['password_hash']);
-        record_login_result($ok);
-        if (!$ok) {
+        if (!$login['ok']) {
             usleep(500_000);
             flash('Contraseña incorrecta.', 'error');
             back();
@@ -97,8 +95,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $setupError === null) {
                     flash('Elegí al menos una foto.', 'error');
                     break;
                 }
-                $added = [];
+                $added = 0;
                 for ($i = 0; $i < $count; $i++) {
+                    @set_time_limit(60); // each phone photo takes ~1-3 s to process on shared hosting
                     try {
                         $photo = store_upload([
                             'name' => $uploads['name'][$i],
@@ -106,21 +105,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $setupError === null) {
                             'error' => $uploads['error'][$i],
                         ]);
                         $photo['alt'] = clean_alt("Trabajo de {$services[$slug]} en Reballing Temperley");
-                        $added[] = $photo;
                     } catch (RuntimeException $e) {
                         flash($e->getMessage(), 'error');
+                        continue;
+                    }
+                    // Saved one by one so a timeout mid-batch keeps the photos already processed.
+                    try {
+                        update_photos($slug, fn (array $photos) => array_merge($photos, [$photo]));
+                        $added++;
+                    } catch (RuntimeException $e) {
+                        delete_photo_file($photo['file']);
+                        flash($e->getMessage(), 'error');
+                        break;
                     }
                 }
-                if ($added) {
-                    try {
-                        update_photos($slug, fn (array $photos) => array_merge($photos, $added));
-                    } catch (RuntimeException $e) {
-                        foreach ($added as $photo) {
-                            delete_photo_file($photo['file']);
-                        }
-                        throw $e;
-                    }
-                    flash(count($added) === 1 ? 'Se agregó 1 foto.' : 'Se agregaron ' . count($added) . ' fotos.');
+                if ($added > 0) {
+                    flash($added === 1 ? 'Se agregó 1 foto.' : "Se agregaron {$added} fotos.");
                 }
                 break;
 

@@ -5,3 +5,10 @@ Options -Indexes
 </FilesMatch>
 RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
 RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+
+# Panel changes must show up immediately, even behind LiteSpeed Cache / CDN.
+<IfModule mod_headers.c>
+  <Files "data.json">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

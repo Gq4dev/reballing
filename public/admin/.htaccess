@@ -1,6 +1,14 @@
 Options -Indexes
 DirectoryIndex index.php
 
+# The password and session cookie must never travel over plain HTTP.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 # Only the panel entry point and its static assets are reachable.
 <FilesMatch "^(lib\.php|config\.local\.php|\.htaccess-galeria|.*\.lock|.*\.tmp)$">
   Require all denied

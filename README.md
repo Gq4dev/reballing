@@ -43,7 +43,8 @@ Service pages load `/galeria/data.json` in the browser; a service without photos
    (including the hidden `.htaccess` files).
 5. In hPanel → **PHP Configuration**: PHP 8.1+, `upload_max_filesize` ≥ 32M, `post_max_size` ≥ 200M,
    `memory_limit` ≥ 640M (phone photos reach 25 MB / 50 MP).
-6. Open `https://<domain>/admin/` and log in.
+6. Enable the SSL certificate and **Force HTTPS** in hPanel (the panel also redirects `/admin/` to HTTPS).
+7. Open `https://<domain>/admin/` and log in.
 
 ### Later deploys
 
