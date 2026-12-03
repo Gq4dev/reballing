@@ -1,37 +1,11 @@
 import type { ImageMetadata } from 'astro';
 import { videos, type Video } from './videos';
-import pcFroznBlanco from '../assets/pc/pc-frozn-blanco-taichi.jpg';
-import pcFroznRojo from '../assets/pc/pc-frozn-rojo-msi-rtx.jpg';
 import pcThermaltake from '../assets/pc/pc-thermaltake-rgb-gigabyte.jpg';
-import placaNotebookChipsRetirados from '../assets/trabajos/placa-notebook-gpu-vram-retiradas.jpg';
 import cpuBgaRetirado from '../assets/trabajos/cpu-bga-retirado.jpg';
-import osciloscopioI2c from '../assets/trabajos/osciloscopio-decodificacion-i2c.jpg';
-import osciloscopioSenal from '../assets/equipos/osciloscopio-siglent-senal-cian.jpg';
 import moboMsiTomahawk from '../assets/trabajos/mobo-msi-tomahawk.jpg';
-import moboTomahawkDetalle from '../assets/trabajos/mobo-tomahawk-detalle.jpg';
-import moboBancoTrabajo from '../assets/trabajos/mobo-banco-trabajo.jpg';
-import moboB550mPrueba from '../assets/trabajos/mobo-b550m-prueba.jpg';
-import moboEtapaAlimentacion from '../assets/trabajos/mobo-etapa-alimentacion.jpg';
-import moboPuenteReparacion from '../assets/trabajos/mobo-puente-reparacion.jpg';
-import diagSiglentLogo from '../assets/trabajos/diag-siglent-logo.jpg';
 import diagSiglentDoble from '../assets/trabajos/diag-siglent-doble.jpg';
-import diagRigol from '../assets/trabajos/diag-rigol.jpg';
-import diagSiglentSenal from '../assets/trabajos/diag-siglent-senal.jpg';
-import diagBancoOsciloscopios from '../assets/trabajos/diag-banco-osciloscopios.jpg';
-import diagPuestoMedicion from '../assets/trabajos/diag-puesto-medicion.jpg';
-import diagInstekAnalogico from '../assets/trabajos/diag-instek-analogico.jpg';
-import gpuGalaxLogo from '../assets/trabajos/gpu-galax-logo.jpg';
 import gpuRogStrix from '../assets/trabajos/gpu-rog-strix.jpg';
-import gpuEvga3060ti from '../assets/trabajos/gpu-evga-3060ti.jpg';
-import gpuPcbSinDisipador from '../assets/trabajos/gpu-pcb-sin-disipador.jpg';
-import gpuNucleoPads from '../assets/trabajos/gpu-nucleo-pads.jpg';
-import gpuVramSamsung from '../assets/trabajos/gpu-vram-samsung.jpg';
 import notebooksLaboratorioLogo from '../assets/trabajos/notebooks-laboratorio-logo.jpg';
-import notebooksEnPrueba from '../assets/trabajos/notebooks-en-prueba.jpg';
-import notebookLenovoLegion from '../assets/trabajos/notebook-lenovo-legion.jpg';
-import notebookRyzenGeforce from '../assets/trabajos/notebook-ryzen-geforce.jpg';
-import notebookPlacaMadre from '../assets/trabajos/notebook-placa-madre.jpg';
-import notebookGamerRevision from '../assets/trabajos/notebook-gamer-revision.jpg';
 
 export interface Faq {
   q: string;
@@ -54,8 +28,6 @@ export interface Service {
   symptoms: string[];
   /** Optional faint background photo for the service card on the home page. */
   cover?: ImageMetadata;
-  /** Optional photo gallery of real work for this service. */
-  gallery?: { src: ImageMetadata; alt: string }[];
   /** Optional example repair video shown beside the page hero. */
   video?: Video;
   process: { title: string; text: string }[];
@@ -82,14 +54,6 @@ export const services: Service[] = [
       'Cortocircuito, olor a quemado o componentes dañados',
       'Ventiladores que no giran o temperaturas muy altas',
       'Conector PCIe, HDMI o DisplayPort dañado',
-    ],
-    gallery: [
-      { src: gpuGalaxLogo, alt: 'Placa de video Galax GeForce RTX en el laboratorio de Reballing Temperley' },
-      { src: gpuRogStrix, alt: 'Placa de video ASUS ROG Strix con el sello de Reballing Temperley' },
-      { src: gpuEvga3060ti, alt: 'Placa de video EVGA GeForce RTX 3060 Ti reparada' },
-      { src: gpuPcbSinDisipador, alt: 'Placa de video GeForce RTX sin disipador, con la GPU y las memorias a la vista' },
-      { src: gpuNucleoPads, alt: 'Núcleo de GPU con pads térmicos durante el mantenimiento' },
-      { src: gpuVramSamsung, alt: 'Chip de memoria Samsung retirado de una placa de video' },
     ],
     process: [
       { title: 'Diagnóstico', text: 'Medición de líneas de alimentación, consumo y pruebas de estrés para identificar el componente exacto que falla.' },
@@ -119,10 +83,6 @@ export const services: Service[] = [
       'Imagen que aparece al calentar o presionar la placa',
       'Fallas intermitentes por soldaduras fatigadas',
       'Chip gráfico dañado que requiere reemplazo',
-    ],
-    gallery: [
-      { src: placaNotebookChipsRetirados, alt: 'Placa de notebook con la GPU y las memorias VRAM retiradas para reballing' },
-      { src: cpuBgaRetirado, alt: 'Procesador BGA retirado de la placa, con su matriz de esferas de soldadura' },
     ],
     process: [
       { title: 'Diagnóstico', text: 'Confirmamos que la falla es de soldadura o del chip, descartando otras causas antes de intervenir.' },
@@ -155,14 +115,6 @@ export const services: Service[] = [
       'Daño por líquido',
       'Fallas en la GPU dedicada',
     ],
-    gallery: [
-      { src: notebooksLaboratorioLogo, alt: 'Notebooks gamer en el laboratorio de Reballing Temperley' },
-      { src: notebooksEnPrueba, alt: 'Notebooks en etapa de pruebas en el laboratorio' },
-      { src: notebookLenovoLegion, alt: 'Notebook gamer Lenovo Legion' },
-      { src: notebookRyzenGeforce, alt: 'Notebook gamer con procesador AMD Ryzen 7 y placa de video NVIDIA GeForce RTX' },
-      { src: notebookPlacaMadre, alt: 'Placa madre de notebook en el banco de trabajo' },
-      { src: notebookGamerRevision, alt: 'Notebook gamer en revisión' },
-    ],
     process: [
       { title: 'Diagnóstico', text: 'Análisis de la placa madre con fuente de laboratorio, cámara térmica e instrumental de medición.' },
       { title: 'Presupuesto', text: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
@@ -193,14 +145,6 @@ export const services: Service[] = [
       'Etapa VRM quemada',
       'Pines del zócalo del procesador dañados',
       'Puertos USB, red o audio que dejaron de funcionar',
-    ],
-    gallery: [
-      { src: moboMsiTomahawk, alt: 'Motherboard MSI MAG Tomahawk en el banco de trabajo' },
-      { src: moboTomahawkDetalle, alt: 'Detalle del disipador de una motherboard MSI Tomahawk' },
-      { src: moboBancoTrabajo, alt: 'Motherboard de PC en reparación en el banco de trabajo' },
-      { src: moboB550mPrueba, alt: 'Motherboard MSI B550M-A PRO en prueba con placa de video' },
-      { src: moboEtapaAlimentacion, alt: 'Etapa de alimentación (VRM) de una motherboard' },
-      { src: moboPuenteReparacion, alt: 'Reparación de placa con puente de cable soldado' },
     ],
     process: [
       { title: 'Diagnóstico', text: 'Medición de líneas, inyección de tensión y cámara térmica para ubicar cortocircuitos.' },
@@ -233,11 +177,6 @@ export const services: Service[] = [
       'Revisión de compatibilidad entre componentes',
       'PC lenta, que se cuelga o se reinicia',
     ],
-    gallery: [
-      { src: pcFroznRojo, alt: 'PC gamer con placa de video MSI GeForce RTX y disipador Frozn con iluminación roja' },
-      { src: pcFroznBlanco, alt: 'Disipador Frozn blanco y placa de video Radeon Taichi con iluminación violeta' },
-      { src: pcThermaltake, alt: 'PC en gabinete Thermaltake con ventiladores RGB y placa de video Gigabyte GeForce RTX' },
-    ],
     process: [
       { title: 'Revisión', text: 'Revisamos el estado general del equipo, temperaturas y componentes.' },
       { title: 'Presupuesto', text: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
@@ -265,17 +204,6 @@ export const services: Service[] = [
     symptoms: [
       'Equipos derivados por otros técnicos',
       'Segunda opinión de diagnóstico',
-    ],
-    gallery: [
-      { src: osciloscopioI2c, alt: 'Osciloscopio Siglent decodificando la comunicación I2C de una placa' },
-      { src: osciloscopioSenal, alt: 'Medición de una señal de alta frecuencia en el osciloscopio' },
-      { src: diagSiglentLogo, alt: 'Osciloscopio Siglent en el laboratorio de Reballing Temperley' },
-      { src: diagSiglentDoble, alt: 'Osciloscopios Siglent midiendo señales con el logo de Reballing Temperley de fondo' },
-      { src: diagRigol, alt: 'Osciloscopio Rigol del laboratorio' },
-      { src: diagSiglentSenal, alt: 'Medición de señales en el osciloscopio Siglent SDS2104X Plus' },
-      { src: diagBancoOsciloscopios, alt: 'Banco de medición con varios osciloscopios y fuente de laboratorio' },
-      { src: diagPuestoMedicion, alt: 'Puesto de medición completo con osciloscopios e instrumental' },
-      { src: diagInstekAnalogico, alt: 'Osciloscopio analógico Instek en el laboratorio' },
     ],
     process: [
       { title: 'Recepción', text: 'Registro del equipo y de la falla reportada.' },
