@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo-circular.png';
 import { site } from '../config/site';
 
 
@@ -22,10 +22,6 @@ const links = [
   <div class="container header-inner">
     <a class="brand" href="/" aria-label={`${site.name} - inicio`}>
       <Image class="brand-img" src={logo} alt="" width={96} height={96} format="webp" quality={85} loading="eager" />
-      <span class="brand-logo">
-        <span class="top">Reballing</span>
-        <span class="bottom">Temperley</span>
-      </span>
     </a>
     <!-- Desktop navigation (a closed <details> hides its content in Chromium, so it cannot hold this nav). -->
     <nav class="nav-desktop" aria-label="Principal">

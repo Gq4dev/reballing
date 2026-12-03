@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import { Image } from 'astro:assets';
+import heroLogoPhoto from '../../assets/brand/hero-logo-reballing.jpg';
 import FaqList from '../../components/FaqList.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import YouTubeLite from '../../components/YouTubeLite.astro';
@@ -35,7 +36,11 @@ const schemas = [
 ---
 
 <Base title={service.seoTitle} description={service.seoDescription} schemas={schemas}>
-  <section class="hero">
+  <section class="hero hero-3d">
+    <div class="hero-bg" aria-hidden="true">
+      <Image class="hero-photo hero-photo--blur" src={heroLogoPhoto} alt="" widths={[960, 1600]} sizes="100vw" format="webp" quality={60} loading="eager" fetchpriority="low" />
+      <div class="hero-photo-fade"></div>
+    </div>
     <div class:list={['container', { 'service-hero': service.video }]}>
       <div>
       <nav class="breadcrumbs" aria-label="Ruta de navegación">
