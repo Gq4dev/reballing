@@ -181,7 +181,15 @@ $selected = (string) ($_GET['s'] ?? array_key_first($services) ?? '');
 if (!isset($services[$selected])) {
     $selected = (string) (array_key_first($services) ?? '');
 }
-$gallery = ($setupError === null && is_logged_in()) ? read_gallery() : ['services' => []];
+$gallery = ['services' => []];
+if ($setupError === null && is_logged_in()) {
+    try {
+        $gallery = read_gallery();
+    } catch (RuntimeException $e) {
+        // Shown instead of the photo list (e.g. a damaged data.json); never a blank 500 page.
+        $setupError = $e->getMessage();
+    }
+}
 $photos = $gallery['services'][$selected]['photos'] ?? [];
 $flashes = take_flashes();
 $csrf = csrf_token();

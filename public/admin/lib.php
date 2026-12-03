@@ -338,7 +338,7 @@ function store_upload(array $file): array
         }
         return ['file' => $stored, 'alt' => '', 'w' => imagesx($image), 'h' => imagesy($image)];
     } finally {
-        imagedestroy($image);
+        unset($image); // GdImage is freed when unset; imagedestroy() is deprecated in PHP 8.5.
     }
 }
 
@@ -361,7 +361,6 @@ function apply_exif_orientation(GdImage $image, string $path): GdImage
     if ($rotated === false) {
         return $image;
     }
-    imagedestroy($image);
     return $rotated;
 }
 
@@ -379,7 +378,6 @@ function resize_to_fit(GdImage $image, int $maxSide): GdImage
     imagealphablending($resized, false);
     imagesavealpha($resized, true);
     imagecopyresampled($resized, $image, 0, 0, 0, 0, $nw, $nh, $w, $h);
-    imagedestroy($image);
     return $resized;
 }
 

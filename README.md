@@ -19,7 +19,7 @@ Static, SEO-focused website built with [Astro](https://astro.build).
 ## Photo panel (Hostinger)
 
 Service galleries ("Algunos de nuestros trabajos") are managed by the client from a small PHP panel at
-`/admin/`, without Git or rebuilds. Requires PHP 8.1+ with the GD (WebP), fileinfo and mbstring extensions,
+`/admin/`, without Git or rebuilds. Requires PHP 8.1+ (tested on 8.5) with the GD (WebP), fileinfo and mbstring extensions,
 which Hostinger shared hosting provides.
 
 | Path on the server        | What it is                                                     | Source                          |

@@ -1,6 +1,6 @@
 # Local Hostinger-like environment for the photo panel: Apache honours .htaccess, PHP has GD (WebP), EXIF,
 # fileinfo and mbstring, and limits match what the README asks to set in hPanel.
-FROM php:8.3-apache
+FROM php:8.5-apache
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libjpeg62-turbo-dev libpng-dev libwebp-dev \
