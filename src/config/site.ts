@@ -42,9 +42,13 @@ export const site = {
   whatsappDisplay: '+54 9 11 4141-1577',
   email: null as string | null,
   address: null as Address | null,
-  geo: null as { latitude: number; longitude: number } | null,
+  // Pin of the Google Business Profile listing.
+  geo: { latitude: -34.7845542, longitude: -58.3932087 } as { latitude: number; longitude: number } | null,
   openingHours: [] as OpeningHours[],
-  mapsUrl: null as string | null,
+  // Google Business Profile (stable CID link).
+  mapsUrl: 'https://maps.google.com/?cid=17709512306330351777' as string | null,
+  // Same listing as an embeddable map (no API key needed).
+  mapsEmbedUrl: 'https://www.google.com/maps?cid=17709512306330351777&output=embed' as string | null,
 
   // --- Social / proof (real data) ---
   social: {

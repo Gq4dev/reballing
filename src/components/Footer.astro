@@ -31,7 +31,7 @@ const year = new Date().getFullYear();
       <ul>
         {services.map((s) => <li><a href={`/servicios/${s.slug}/`}>{s.name}</a></li>)}
         <li><a href="/capacitacion-reballing/">Capacitación de reballing</a></li>
-        <li><a href="/contacto/">Contacto</a></li>
+        <li><a href="/#contacto">Contacto</a></li>
       </ul>
     </nav>
     <div>
@@ -42,6 +42,20 @@ const year = new Date().getFullYear();
         <li><a href={site.social.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={20} /> Facebook</a></li>
       </ul>
     </div>
+    {site.mapsEmbedUrl && (
+      <div>
+        <p class="footer-title">Dónde estamos</p>
+        <iframe
+          class="footer-map"
+          src={site.mapsEmbedUrl}
+          title={`Ubicación de ${site.name} en Google Maps`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+        {site.mapsUrl && <p><a href={site.mapsUrl} target="_blank" rel="noopener">Abrir en Google Maps →</a></p>}
+      </div>
+    )}
   </div>
   <div class="container footer-bottom muted">
     © {year} {site.name}. Todos los derechos reservados.

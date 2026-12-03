@@ -562,6 +562,14 @@ a.card:hover {
 .site-footer .icon {
   vertical-align: middle;
 }
+.footer-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 0.6rem;
+}
 .site-footer address {
   font-style: normal;
 }
