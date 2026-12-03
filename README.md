@@ -51,14 +51,21 @@ Service pages load `/galeria/data.json` in the browser; a service without photos
 Rebuild and upload `dist/` only. Never upload `galeria-seed/` again (it would replace the client's photos).
 To change the password, run step 1 again and upload `dist/admin/config.local.php`.
 
-### Local test of the panel
+### Local test of the panel (Docker)
+
+Apache + PHP 8.3 with the same limits as hPanel; `.htaccess` rules apply, so protections are tested too.
 
 ```sh
-npm run build && node scripts/seed-gallery.mjs
-# copy dist/ and galeria-seed/galeria/ into a scratch folder, then from that folder:
-php -d extension=gd -d extension=exif -d extension=fileinfo -d extension=mbstring \
-    -d upload_max_filesize=40M -d post_max_size=200M -S 127.0.0.1:8091
+php scripts/admin-password.php            # once: local password
+npm run build
+node scripts/seed-gallery.mjs galeria-local   # once: initial photos (git-ignored)
+docker compose up -d --build
 ```
+
+- Panel: http://localhost:8080/admin/ — site: http://localhost:8080/
+- After changing the site, run `npm run build` again (no container restart needed).
+- Reset photos: `rm -rf galeria-local` and run the seed again. Stop: `docker compose down`.
+- The HTTPS redirect of `/admin/` is skipped on `localhost` only.
 
 ## Where to edit
 

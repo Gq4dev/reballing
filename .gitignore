@@ -11,6 +11,7 @@ dist/
 public/admin/config.local.php
 public/admin/state/
 galeria-seed/
+galeria-local/
 
 # Client photo archive (kept out of the repo)
 media/

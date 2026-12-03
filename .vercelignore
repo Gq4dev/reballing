@@ -4,3 +4,4 @@ dist/
 public/admin/config.local.php
 public/admin/state/
 galeria-seed/
+galeria-local/
