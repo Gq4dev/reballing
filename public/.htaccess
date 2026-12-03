@@ -10,8 +10,8 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_HOST} ^www\.reballingtemperley\.com\.ar$ [NC]
   RewriteRule ^ https://reballingtemperley.com.ar%{REQUEST_URI} [R=301,L]
 
-  # http → https (skipped for the local Docker test on localhost).
-  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+  # http → https (skipped for the local Docker test: localhost or a LAN IP from a phone).
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|192\.168\.[0-9]+\.[0-9]+|10\.[0-9]+\.[0-9]+\.[0-9]+)(:[0-9]+)?$
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

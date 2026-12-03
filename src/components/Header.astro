@@ -30,7 +30,7 @@ const links = [
       </ul>
     </nav>
     <details class="nav-toggle">
-      <summary aria-label="Abrir menú">Menú</summary>
+      <summary aria-label="Abrir menú"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span></summary>
       <nav aria-label="Principal (móvil)">
         <ul>
           {links.map((l) => <li><a href={`/#${l.id}`} data-section-link={l.id}>{l.label}</a></li>)}

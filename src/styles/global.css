@@ -202,10 +202,34 @@ p {
 .nav-toggle summary {
   list-style: none;
   cursor: pointer;
-  padding: 0.5rem 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
 }
+/* Hamburger icon that turns into an X while the menu is open */
+.burger {
+  position: relative;
+  width: 20px;
+  height: 14px;
+}
+.burger span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+}
+.burger span:nth-child(1) { top: 0; }
+.burger span:nth-child(2) { top: 6px; }
+.burger span:nth-child(3) { top: 12px; }
+.nav-toggle[open] .burger span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+.nav-toggle[open] .burger span:nth-child(2) { opacity: 0; }
+.nav-toggle[open] .burger span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
 .nav-toggle summary::-webkit-details-marker {
   display: none;
 }
@@ -1425,6 +1449,19 @@ section[id] {
   opacity: 0.7;
   object-position: 50% 45%;
   transform: none;
+}
+/* Stacked hero (phones/tablets): the section is very tall, so covering all of it blows the photo up.
+   Keep the photo to the top part, framed on the lids, and fade it into the background. */
+@media (max-width: 959px) {
+  .hero-photo {
+    bottom: auto;
+    height: min(100%, 680px);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  }
+  .hero-photo--vivid {
+    object-position: 38% 30%;
+  }
 }
 .hero-photo {
   transition: opacity 0.4s ease;
