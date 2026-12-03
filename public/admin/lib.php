@@ -312,7 +312,7 @@ function store_upload(array $file): array
         throw new RuntimeException("«{$name}» tiene una resolución demasiado grande.");
     }
 
-    @ini_set('memory_limit', '640M');
+    @ini_set('memory_limit', '512M');
     $image = match ($info['mime']) {
         'image/jpeg' => @imagecreatefromjpeg($tmp),
         'image/png' => @imagecreatefrompng($tmp),
