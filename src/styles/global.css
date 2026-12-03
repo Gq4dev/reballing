@@ -926,6 +926,66 @@ a.card:hover {
 .bga-panel[data-mode='reballing'] .bga-hud-top .bga-pill:first-child {
   color: #fde68a;
 }
+/* Thermal camera window (positioned by the 3D scene each frame). */
+.bga-ir {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 18px 40px -12px rgb(0 0 0 / 0.7);
+  background:
+    linear-gradient(#fff, #fff) top left / 16px 2px no-repeat,
+    linear-gradient(#fff, #fff) top left / 2px 16px no-repeat,
+    linear-gradient(#fff, #fff) top right / 16px 2px no-repeat,
+    linear-gradient(#fff, #fff) top right / 2px 16px no-repeat,
+    linear-gradient(#fff, #fff) bottom left / 16px 2px no-repeat,
+    linear-gradient(#fff, #fff) bottom left / 2px 16px no-repeat,
+    linear-gradient(#fff, #fff) bottom right / 16px 2px no-repeat,
+    linear-gradient(#fff, #fff) bottom right / 2px 16px no-repeat;
+}
+.bga-ir-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+}
+.bga-ir-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.bga-ir-spot::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.6);
+}
+.bga-ir-read {
+  position: absolute;
+  left: 16px;
+  top: -30px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.9);
+}
 @keyframes pulse-dot {
   0%,
   100% {

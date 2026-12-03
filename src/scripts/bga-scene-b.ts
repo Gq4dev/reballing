@@ -8,8 +8,9 @@
  * capacitors, 8-pin power connector, display outputs and bracket) are simple
  * meshes lit by a generated room environment for believable metal reflections.
  *
- * Thermal mode tints the card like a thermal camera and marks the hot point
- * over a cracked BGA joint while the chip stays soldered.
+ * Thermal mode shows the card alone, then a thermal camera window slides over
+ * the GPU: inside it the scene is redrawn in false color, with the hot spot on
+ * a cracked BGA joint marked with its temperature.
  *
  * Reballing mode zooms into the GPU and animates the repair step by step:
  * removal with a hot-air nozzle, pad cleaning with wick, flux and stencil on the
@@ -27,8 +28,8 @@ import {
   Group,
   InstancedMesh,
   Material,
+  Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   PerspectiveCamera,
@@ -37,9 +38,12 @@ import {
   RepeatWrapping,
   Scene,
   SphereGeometry,
+  ShaderMaterial,
   SRGBColorSpace,
   Texture,
   Timer,
+  Vector2,
+  Vector3,
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -919,24 +923,86 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
   nozzle.position.y = PARKED_Y;
   rigBoard.add(nozzle);
 
-  // --- Thermal camera: hot point over the cracked joint ----------------------
-  const thermalSpot = new PointLight(0xff2a00, 0, 3);
-  thermalSpot.position.set(cells[defect].x, SEAT_Y + 0.6, cells[defect].z);
-  rigBoard.add(thermalSpot);
-  const hotPointMat = track(
-    new MeshBasicMaterial({ color: 0xff3b00, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+  // --- Thermal camera ------------------------------------------------------
+  // The card is drawn normally; then a camera window slides in and, inside its
+  // rectangle, the scene is drawn again with a false-color (iron) heat shader.
+  // Temperature is a field over the board plane, in assembly-local x/z.
+  const defectCell = cells[defect];
+  const HOT_X = GPU_X + defectCell.x;
+  const HOT_Z = GPU_Z + defectCell.z;
+  const thermalMat = track(
+    new ShaderMaterial({
+      uniforms: {
+        toLocal: { value: new Matrix4() },
+        gpu: { value: new Vector2(GPU_X, GPU_Z) },
+        hot: { value: new Vector2(HOT_X, HOT_Z) },
+        mem: { value: MEMORY.map(([x, z]) => new Vector2(x, z)) },
+        pulse: { value: 0 },
+      },
+      vertexShader: /* glsl */ `
+        #include <common>
+        uniform mat4 toLocal;
+        varying vec3 vLocal;
+        varying vec3 vNormalV;
+        void main() {
+          #include <beginnormal_vertex>
+          #include <defaultnormal_vertex>
+          #include <begin_vertex>
+          #include <project_vertex>
+          vec4 wp = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            wp = instanceMatrix * wp;
+          #endif
+          vLocal = (toLocal * modelMatrix * wp).xyz;
+          vNormalV = normalize(transformedNormal);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec2 gpu;
+        uniform vec2 hot;
+        uniform vec2 mem[${MEMORY.length}];
+        uniform float pulse;
+        varying vec3 vLocal;
+        varying vec3 vNormalV;
+        float g(vec2 d, float s) { return exp(-dot(d, d) / (2.0 * s * s)); }
+        vec3 iron(float u) {
+          u = clamp(u, 0.0, 1.0);
+          vec3 c0 = vec3(0.04, 0.03, 0.16), c1 = vec3(0.31, 0.06, 0.51), c2 = vec3(0.75, 0.12, 0.35);
+          vec3 c3 = vec3(0.92, 0.35, 0.08), c4 = vec3(1.0, 0.75, 0.08), c5 = vec3(1.0, 0.98, 0.82);
+          float x = u * 5.0;
+          if (x < 1.0) return mix(c0, c1, x);
+          if (x < 2.0) return mix(c1, c2, x - 1.0);
+          if (x < 3.0) return mix(c2, c3, x - 2.0);
+          if (x < 4.0) return mix(c3, c4, x - 3.0);
+          return mix(c4, c5, x - 4.0);
+        }
+        void main() {
+          vec2 p = vLocal.xz;
+          float temp = 30.0 + 45.0 * g(p - gpu, 0.55) + (28.0 + pulse) * g(p - hot, 0.12);
+          for (int i = 0; i < ${MEMORY.length}; i++) temp += 14.0 * g(p - mem[i], 0.3);
+          temp += 22.0 * exp(-pow(p.x - 2.05, 2.0) / 1.2 - pow(p.y, 2.0) / 0.5);
+          temp += 6.0 * clamp(vLocal.y + 0.26, 0.0, 0.5);
+          float light = 0.72 + 0.28 * max(dot(normalize(vNormalV), normalize(vec3(-0.3, 0.8, 0.5))), 0.0);
+          gl_FragColor = vec4(iron((temp - 28.0) / 62.0) * light, 1.0);
+        }
+      `,
+    }),
   );
-  const hotPoint = new Mesh(track(new SphereGeometry(0.16, 20, 16)), hotPointMat);
-  hotPoint.position.set(cells[defect].x, SEAT_Y + 0.16, cells[defect].z);
-  rigBoard.add(hotPoint);
-  const colors = {
-    board: new Color(0xffffff),
-    boardHot: new Color(0xd9a0c8),
-    pkg: new Color(0x0f4a3a),
-    pkgHot: new Color(0x3b0764),
-    dieGlow: new Color(0xf59e0b),
-    dieHot: new Color(0xff4500),
-  };
+  const MAX_TEMP = 30 + 45 * Math.exp(-(defectCell.x ** 2 + defectCell.z ** 2) / (2 * 0.55 * 0.55)) + 28;
+
+  // Camera window frame (HTML over the canvas, clipped to the same rectangle).
+  const lens = document.createElement('div');
+  lens.className = 'bga-ir';
+  lens.setAttribute('aria-hidden', 'true');
+  lens.innerHTML =
+    '<span class="bga-ir-tag">IR · 28–90 °C</span><span class="bga-ir-spot"><span class="bga-ir-read"></span></span>';
+  wrapper.appendChild(lens);
+  const lensSpot = lens.querySelector<HTMLElement>('.bga-ir-spot')!;
+  const lensRead = lens.querySelector<HTMLElement>('.bga-ir-read')!;
+  const hotWorld = new Vector3();
+  const gpuWorld = new Vector3();
+  let thermalTime = 0;
+  const dieGlow = new Color(0xf59e0b);
 
   let zoom = 0;
   let lastStep = -1;
@@ -1119,31 +1185,74 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
     pivot.position.y = -zoom * 0.85;
     assembly.position.x = 0.15 + zoom * (-GPU_X - 0.15);
 
-    // Thermal camera look: tinted board and package, hot die, glowing hot point.
-    const hot = state.thermal;
-    boardTopMat.color.lerp(hot ? colors.boardHot : colors.board, 0.08);
-    packageMat.color.lerp(hot ? colors.pkgHot : colors.pkg, 0.08);
-    pkgTopMat.color.lerp(hot ? colors.boardHot : colors.board, 0.08);
-    dieMat.emissive.lerp(hot ? colors.dieHot : colors.dieGlow, 0.1);
-    dieMat.emissiveIntensity = hot ? 0.75 + Math.sin(t * 6) * 0.25 : 0.12;
-    thermalSpot.intensity += ((hot ? 40 + Math.sin(t * 8) * 12 : 0) - thermalSpot.intensity) * 0.1;
-    hotPointMat.opacity += ((hot ? 0.55 + Math.sin(t * 10) * 0.25 : 0) - hotPointMat.opacity) * 0.15;
-    hotPoint.visible = hotPointMat.opacity > 0.01;
+    dieMat.emissive.lerp(dieGlow, 0.08);
+    dieMat.emissiveIntensity = 0.12;
 
     // Outside the sequence the rig holds the soldered pose of step 0.
-    updateReball(state.reballing ? state.step : 0, timer.getElapsed(), t, dt, state.reballing || state.thermal);
+    updateReball(state.reballing ? state.step : 0, timer.getElapsed(), t, dt, state.reballing);
 
     renderer.render(scene, camera);
+    renderThermalWindow(dt, t);
+  }
+
+  /** Thermal mode: the card alone first, then a camera window slides over the GPU. */
+  function renderThermalWindow(dt: number, t: number) {
+    thermalTime = state.thermal ? thermalTime + dt : 0;
+    const arrive = opts.reducedMotion ? (state.thermal ? 1 : 0) : smooth(0.9, 2.1, thermalTime);
+    if (arrive <= 0) {
+      lens.style.visibility = 'hidden';
+      return;
+    }
+    const W = wrapper.clientWidth;
+    const H = wrapper.clientHeight;
+    const w = Math.round(Math.min(W * 0.62, 380));
+    const h = Math.round(w * 0.72);
+    scene.updateMatrixWorld();
+    gpuWorld.set(GPU_X, 0, GPU_Z);
+    assembly.localToWorld(gpuWorld).project(camera);
+    // Handheld drift once the window has arrived.
+    const driftX = Math.sin(t * 0.7) * W * 0.025 * arrive;
+    const driftY = Math.sin(t * 0.9 + 1) * H * 0.02 * arrive;
+    const cx = ((gpuWorld.x + 1) / 2) * W + driftX;
+    const cy = ((1 - gpuWorld.y) / 2) * H + driftY;
+    const x = Math.round(-w - 24 + (cx - w / 2 + w + 24) * arrive);
+    const y = Math.round(cy - h / 2);
+
+    thermalMat.uniforms.toLocal.value.copy(assembly.matrixWorld).invert();
+    thermalMat.uniforms.pulse.value = Math.sin(t * 4) * 1.5;
+    renderer.autoClear = false;
+    renderer.setScissorTest(true);
+    renderer.setScissor(x, H - y - h, w, h);
+    renderer.setClearColor(0x0b0a26, 1);
+    renderer.clear();
+    scene.overrideMaterial = thermalMat;
+    renderer.render(scene, camera);
+    scene.overrideMaterial = null;
+    renderer.setClearColor(0x000000, 0);
+    renderer.setScissorTest(false);
+    renderer.autoClear = true;
+
+    lens.style.visibility = 'visible';
+    lens.style.transform = `translate(${x}px, ${y}px)`;
+    lens.style.width = `${w}px`;
+    lens.style.height = `${h}px`;
+    hotWorld.set(HOT_X, SEAT_Y + 0.15, HOT_Z);
+    assembly.localToWorld(hotWorld).project(camera);
+    lensSpot.style.transform = `translate(${((hotWorld.x + 1) / 2) * W - x}px, ${((1 - hotWorld.y) / 2) * H - y}px)`;
+    lensRead.textContent = `${(MAX_TEMP + Math.sin(t * 4) * 0.4).toFixed(1)} °C`;
   }
 
   // Warm-up (before the panel fades in): draw every rig part once in frame so
   // shaders compile and the driver finishes texture setup now. Parts parked out
   // of frame would otherwise stall the animation the first time they appear.
-  for (const o of [nozzle, stencil, boardBraid, chipBraid, flux, hotPoint]) o.visible = true;
+  for (const o of [nozzle, stencil, boardBraid, chipBraid, flux]) o.visible = true;
   nozzle.position.y = stencil.position.y = 0.6;
   renderer.compile(scene, camera);
   for (const d of disposables) if (d instanceof Texture) renderer.initTexture(d);
   renderer.render(scene, camera);
+  scene.overrideMaterial = thermalMat;
+  renderer.compile(scene, camera);
+  scene.overrideMaterial = null;
   nozzle.position.y = stencil.position.y = PARKED_Y;
 
   const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
@@ -1162,6 +1271,7 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
       wrapper.removeEventListener('touchmove', onTouchMove);
       wrapper.removeEventListener('touchend', onTouchEnd);
       disposables.forEach((d) => d.dispose());
+      lens.remove();
       renderer.dispose();
     },
   };
