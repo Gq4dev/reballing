@@ -51,10 +51,11 @@ Configure once in GitHub → Settings → Secrets and variables → Actions:
 
 ### First install on Hostinger
 
-1. Set the real domain in `astro.config.mjs` (`site`) and `public/robots.txt`, commit to `main`.
+1. Domain is `reballingtemperley.com.ar` (no www) in `astro.config.mjs`, `public/robots.txt` and `public/.htaccess`.
 2. hPanel → **PHP Configuration**: PHP 8.1+, `upload_max_filesize` ≥ 32M, `post_max_size` ≥ 200M,
    `memory_limit` ≥ 640M (phone photos reach 25 MB / 50 MP).
-3. hPanel → SSL certificate active and **Force HTTPS** on.
+3. hPanel → SSL certificate active. Do **not** rely on hPanel's "Force HTTPS": it writes to `public_html/.htaccess`,
+   which every deploy replaces with `public/.htaccess` (that file already forces HTTPS and redirects www → no-www).
 4. Configure the GitHub secrets/variables above and push to `main` (or run the workflow by hand).
 5. Upload by FTP/File Manager, **once**:
    - `galeria-seed/galeria/` → `public_html/galeria/` (from `node scripts/seed-gallery.mjs`), including its hidden `.htaccess`.
@@ -89,7 +90,6 @@ docker compose up -d --build
 
 ## Pending before going live
 
-- [ ] Real domain in `astro.config.mjs` (`site`) and `public/robots.txt`.
 - [ ] Contact data in `src/config/site.ts`: `phone`, `whatsapp`, `email`, `address`, `geo`, `openingHours`, `mapsUrl`.
       Fields left as `null` are not rendered nor emitted in structured data.
 - [ ] Confirm shipping coverage (`shippingLabel`).
