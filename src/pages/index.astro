@@ -38,11 +38,11 @@ const featured = videos.rogRtx3070Ti;
 const shorts = [videos.tarjetasGraficas, videos.notebooksGamers, videos.rtx3090Ventus];
 
 const equipment = [
-  { src: eqBga, alt: 'Estación de retrabajo BGA Seamark ZM-R5830 con una placa montada y multímetro en el laboratorio', caption: 'Estación de retrabajo BGA ZM-R5830', featured: true },
-  { src: eqMedicion, alt: 'Osciloscopio Siglent SDS2104X Plus midiendo una señal en el laboratorio', caption: 'Osciloscopio Siglent SDS2104X Plus' },
-  { src: eqBgaMesa, alt: 'Mesa de precalentamiento de la estación BGA con stencil y soportes de placa', caption: 'Mesa de precalentamiento y soportes de placa' },
-  { src: eqMicroscopio, alt: 'Microscopio estereoscópico RF4 del laboratorio de Reballing Temperley', caption: 'Microscopio estereoscópico RF4' },
-  { src: eqBgaFrente, alt: 'Panel de control de la estación BGA mostrando el perfil de temperatura', caption: 'Control de perfiles de temperatura' },
+  { src: eqBga, alt: 'Estación de retrabajo BGA Seamark ZM-R5830 con una placa montada y multímetro en el laboratorio', featured: true },
+  { src: eqMedicion, alt: 'Osciloscopio Siglent SDS2104X Plus midiendo una señal en el laboratorio' },
+  { src: eqBgaMesa, alt: 'Mesa de precalentamiento de la estación BGA con stencil y soportes de placa' },
+  { src: eqMicroscopio, alt: 'Microscopio estereoscópico RF4 del laboratorio de Reballing Temperley' },
+  { src: eqBgaFrente, alt: 'Panel de control de la estación BGA mostrando el perfil de temperatura' },
 ];
 ---
 
@@ -167,7 +167,6 @@ const equipment = [
         {equipment.map((eq) => (
           <figure class:list={['equipment-item', { 'equipment-item--featured': eq.featured }]}>
             <Image src={eq.src} alt={eq.alt} widths={[480, 800]} sizes="(min-width: 960px) 36vw, 100vw" format="webp" quality={78} />
-            <figcaption>{eq.caption}</figcaption>
           </figure>
         ))}
       </div>
