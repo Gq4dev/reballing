@@ -1,0 +1,10 @@
+# Local test of the site + photo panel on Apache/PHP (see README, "Local test of the panel").
+services:
+  web:
+    build: ./docker
+    ports:
+      - "8080:80"
+    volumes:
+      - ./dist:/var/www/html
+      # Client photos live outside the build, like public_html/galeria on Hostinger.
+      - ./galeria-local:/var/www/html/galeria

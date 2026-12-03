@@ -1,0 +1,50 @@
+# Builds the Astro site and uploads dist/ to Hostinger over FTP on every push to main.
+# Client-managed data on the server is never touched: /galeria (photos), admin/config.local.php
+# (panel password) and admin/state (login throttling) are not in dist/ and are excluded below.
+#
+# Repository secrets:   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Repository variables: FTP_SERVER_DIR (e.g. public_html/), FTP_PROTOCOL (ftps or ftp; default ftps)
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Upload dist/ via FTP
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            galeria/**
+            admin/config.local.php
+            admin/state/**

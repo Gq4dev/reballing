@@ -1,0 +1,23 @@
+# Site-wide rules for Hostinger (Apache/LiteSpeed). Deployed with every build, so it replaces the
+# rules hPanel's "Force HTTPS" writes here: HTTPS and the canonical host are enforced below instead.
+Options -Indexes
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # www → canonical host (keep in sync with `site` in astro.config.mjs).
+  RewriteCond %{HTTP_HOST} ^www\.reballingtemperley\.com\.ar$ [NC]
+  RewriteRule ^ https://reballingtemperley.com.ar%{REQUEST_URI} [R=301,L]
+
+  # http → https (skipped for the local Docker test on localhost).
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

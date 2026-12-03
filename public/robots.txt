@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# TODO: keep in sync with the `site` domain in astro.config.mjs
-Sitemap: https://www.reballingtemperley.com.ar/sitemap-index.xml
+# Keep in sync with the `site` domain in astro.config.mjs
+Sitemap: https://reballingtemperley.com.ar/sitemap-index.xml
