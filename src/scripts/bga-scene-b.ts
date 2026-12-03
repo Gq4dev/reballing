@@ -38,6 +38,7 @@ import {
   Scene,
   SphereGeometry,
   SRGBColorSpace,
+  Texture,
   Timer,
   WebGLRenderer,
 } from 'three';
@@ -53,7 +54,7 @@ export interface SceneBState {
 }
 
 export const REBALL_STEPS = 7;
-const STEP_SECONDS = 3.4;
+const STEP_SECONDS = 2.4;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** Smoothstep of x between a and b. */
@@ -340,7 +341,8 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
 
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // Render at 2x even on 1x screens: the panel is small and the board has fine detail.
+  renderer.setPixelRatio(2);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -518,19 +520,24 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
     (x > 0.85 && x < 3.4 && z > -0.95 && z < 1.5) ||
     x < -3.1 ||
     (x > 2.1 && z < -1.5);
+  // Parts never overlap: coplanar overlapping tops z-fight (visible flicker).
+  const taken: Array<[number, number]> = [];
+  const MIN_GAP = 0.13;
   for (const inst of [mlcc, resistors]) {
     let placed = 0;
-    while (placed < inst.count) {
+    for (let tries = 0; placed < inst.count && tries < 20000; tries++) {
       // Cluster half of them in a ring around the GPU, like decoupling caps.
       const ring = rand() < 0.5;
       const x = ring ? GPU_X + (rand() * 2 - 1) * 1.45 : -3.2 + rand() * 6.5;
       const z = ring ? GPU_Z + (rand() * 2 - 1) * 1.45 : -1.85 + rand() * 3.7;
-      if (blocked(x, z)) continue;
+      if (blocked(x, z) || taken.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < MIN_GAP)) continue;
+      taken.push([x, z]);
       dummy.position.set(x, BOARD_TOP + 0.025, z);
       dummy.rotation.y = rand() < 0.5 ? 0 : Math.PI / 2;
       dummy.updateMatrix();
       inst.setMatrixAt(placed++, dummy.matrix);
     }
+    inst.count = placed;
     assembly.add(inst);
   }
 
@@ -793,7 +800,7 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
     new MeshStandardMaterial({ color: 0xf5b84a, transparent: true, opacity: 0, roughness: 0.05, metalness: 0, depthWrite: false }),
   );
   const flux = new Mesh(track(new BoxGeometry(2.05, 0.006, 2.05)), fluxMat);
-  flux.position.y = PKG_BOTTOM - 0.003;
+  flux.position.y = PKG_BOTTOM - 0.005; // clear of the package face (no z-fighting)
   rigChip.add(flux);
 
   // Desoldering wick bars that sweep across both footprints.
@@ -876,6 +883,7 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
       ),
       alphaMap: track(new CanvasTexture(holes)),
       alphaTest: 0.5,
+      alphaToCoverage: true, // smooth aperture edges with MSAA
       side: DoubleSide,
     }),
   );
@@ -955,7 +963,7 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
       flipTarget = Math.PI;
     } else if (step === 6) chipTarget = LIFT_Y + (SEAT_Y - LIFT_Y) * smooth(0.35, 0.6, p);
     chip.position.y += (chipTarget - chip.position.y) * damp(0.12);
-    chip.rotation.x += (flipTarget - chip.rotation.x) * damp(0.08);
+    chip.rotation.x += (flipTarget - chip.rotation.x) * damp(0.12);
 
     // Solder: old joints melt into residue, the wick clears it, new spheres drop in.
     const oldShape = step === 0 ? 0 : step === 1 ? smooth(0.4, 0.7, p) : 1;
@@ -998,7 +1006,7 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
 
     // Stencil rests on the flipped package in steps 3-4 and lifts before reflow.
     const stencilTarget = step === 3 || step === 4 || (step === 5 && p < 0.3) ? STENCIL_Y : PARKED_Y;
-    stencil.position.y += (stencilTarget - stencil.position.y) * damp(0.08);
+    stencil.position.y += (stencilTarget - stencil.position.y) * damp(0.12);
     stencil.visible = stencil.position.y < PARKED_Y - 0.2;
 
     // Nozzle and heat: removal (1), sphere reflow (5), final mounting (6).
@@ -1014,7 +1022,7 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
       nozzleTarget = SEAT_Y + 0.15 + 0.3;
       heatTarget = smooth(0.6, 0.75, p) * (1 - smooth(0.9, 1, p));
     }
-    nozzle.position.y += (nozzleTarget - nozzle.position.y) * damp(0.08);
+    nozzle.position.y += (nozzleTarget - nozzle.position.y) * damp(0.12);
     nozzle.visible = nozzle.position.y < PARKED_Y - 0.2;
     heat += (heatTarget - heat) * damp(0.1);
     heatLight.intensity = heat * 25;
@@ -1127,6 +1135,16 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
 
     renderer.render(scene, camera);
   }
+
+  // Warm-up (before the panel fades in): draw every rig part once in frame so
+  // shaders compile and the driver finishes texture setup now. Parts parked out
+  // of frame would otherwise stall the animation the first time they appear.
+  for (const o of [nozzle, stencil, boardBraid, chipBraid, flux, hotPoint]) o.visible = true;
+  nozzle.position.y = stencil.position.y = 0.6;
+  renderer.compile(scene, camera);
+  for (const d of disposables) if (d instanceof Texture) renderer.initTexture(d);
+  renderer.render(scene, camera);
+  nozzle.position.y = stencil.position.y = PARKED_Y;
 
   const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
   io.observe(wrapper);
