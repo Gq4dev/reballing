@@ -33,23 +33,37 @@ which Hostinger shared hosting provides.
 Service pages load `/galeria/data.json` in the browser; a service without photos shows no gallery
 (locally, `npm run dev` has no `/galeria/`, so galleries are hidden).
 
-### First install
+### Automatic deploy (GitHub Actions)
 
-1. `php scripts/admin-password.php` — sets the panel password (min. 12 characters) in `public/admin/config.local.php`.
-2. `npm run build`.
-3. `node scripts/seed-gallery.mjs` — converts the current gallery photos (`scripts/gallery-seed.json`)
-   into `galeria-seed/galeria/`.
-4. Upload `dist/` contents to `public_html/` and `galeria-seed/galeria/` to `public_html/galeria/`
-   (including the hidden `.htaccess` files).
-5. In hPanel → **PHP Configuration**: PHP 8.1+, `upload_max_filesize` ≥ 32M, `post_max_size` ≥ 200M,
+Every push to `main` builds the site and uploads `dist/` over FTP
+(`.github/workflows/deploy-hostinger.yml`). It never touches `galeria/`, `admin/config.local.php`
+or `admin/state/` on the server. It can also be run by hand: GitHub → Actions → *Deploy to Hostinger* → *Run workflow*.
+
+Configure once in GitHub → Settings → Secrets and variables → Actions:
+
+| Kind     | Name             | Value (from hPanel → Files → FTP Accounts)                     |
+| -------- | ---------------- | -------------------------------------------------------------- |
+| Secret   | `FTP_SERVER`     | FTP host / IP                                                  |
+| Secret   | `FTP_USERNAME`   | FTP user                                                       |
+| Secret   | `FTP_PASSWORD`   | FTP password                                                   |
+| Variable | `FTP_SERVER_DIR` | Folder of the site as seen by that FTP user, ending in `/` (e.g. `public_html/`) |
+| Variable | `FTP_PROTOCOL`   | `ftps` (default). Use `ftp` only if the server does not accept FTPS |
+
+### First install on Hostinger
+
+1. Set the real domain in `astro.config.mjs` (`site`) and `public/robots.txt`, commit to `main`.
+2. hPanel → **PHP Configuration**: PHP 8.1+, `upload_max_filesize` ≥ 32M, `post_max_size` ≥ 200M,
    `memory_limit` ≥ 640M (phone photos reach 25 MB / 50 MP).
-6. Enable the SSL certificate and **Force HTTPS** in hPanel (the panel also redirects `/admin/` to HTTPS).
-7. Open `https://<domain>/admin/` and log in.
+3. hPanel → SSL certificate active and **Force HTTPS** on.
+4. Configure the GitHub secrets/variables above and push to `main` (or run the workflow by hand).
+5. Upload by FTP/File Manager, **once**:
+   - `galeria-seed/galeria/` → `public_html/galeria/` (from `node scripts/seed-gallery.mjs`), including its hidden `.htaccess`.
+   - `public/admin/config.local.php` → `public_html/admin/config.local.php`
+     (from `php scripts/admin-password.php` with the client's real password).
+6. Open `https://<domain>/admin/`, log in, and check a service page shows its gallery.
 
-### Later deploys
-
-Rebuild and upload `dist/` only. Never upload `galeria-seed/` again (it would replace the client's photos).
-To change the password, run step 1 again and upload `dist/admin/config.local.php`.
+Never upload `galeria-seed/` again (it would replace the client's photos). To change the password,
+run `php scripts/admin-password.php` and upload only `admin/config.local.php`.
 
 ### Local test of the panel (Docker)
 
