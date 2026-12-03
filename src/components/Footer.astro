@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro';
+import { Image } from 'astro:assets';
+import brandLogoPhoto from '../assets/brand/hero-logo-reballing.jpg';
 import { site, whatsappLink } from '../config/site';
 import { services } from '../data/services';
 
@@ -7,6 +9,9 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
+  <div class="footer-bg" aria-hidden="true">
+    <Image class="footer-photo" src={brandLogoPhoto} alt="" widths={[960, 1600]} sizes="100vw" format="webp" quality={60} loading="lazy" />
+  </div>
   <div class="container footer-grid">
     <div>
       <p class="footer-brand">{site.name}</p>
@@ -34,6 +39,7 @@ const year = new Date().getFullYear();
       <ul class="social">
         <li><a href={site.social.youtube} target="_blank" rel="noopener"><Icon name="youtube" size={20} /> YouTube</a></li>
         <li><a href={site.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={20} /> Instagram</a></li>
+        <li><a href={site.social.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={20} /> Facebook</a></li>
       </ul>
     </div>
   </div>

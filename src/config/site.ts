@@ -50,8 +50,10 @@ export const site = {
   social: {
     instagram: 'https://www.instagram.com/reballing.temperley/',
     youtube: 'https://www.youtube.com/@reballingtemperley',
+    facebook: 'https://www.facebook.com/reballingtemperley',
   },
   stats: {
+    experienceYears: 25,
     youtubeSince: 2021,
     youtubeVideos: 402,
     youtubeViews: 520000,
