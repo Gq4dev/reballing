@@ -7,6 +7,13 @@
  * card (PCIe gold fingers, GDDR modules around the GPU, VRM chokes and polymer
  * capacitors, 8-pin power connector, display outputs and bracket) are simple
  * meshes lit by a generated room environment for believable metal reflections.
+ *
+ * Thermal mode tints the card like a thermal camera and marks the hot point
+ * over a cracked BGA joint while the chip stays soldered.
+ *
+ * Reballing mode zooms into the GPU and animates the repair step by step:
+ * removal with a hot-air nozzle, pad cleaning with wick, flux and stencil on the
+ * flipped package, new solder spheres, reflow and final mounting.
  */
 import {
   ACESFilmicToneMapping,
@@ -16,15 +23,18 @@ import {
   Color,
   CylinderGeometry,
   DirectionalLight,
+  DoubleSide,
   Group,
   InstancedMesh,
   Material,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   PerspectiveCamera,
   PMREMGenerator,
   PointLight,
+  RepeatWrapping,
   Scene,
   SphereGeometry,
   SRGBColorSpace,
@@ -34,8 +44,22 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export interface SceneBState {
-  exploded: boolean;
+  /** Thermal camera overlay over the GPU zone. */
   thermal: boolean;
+  /** Animated reballing sequence (zoomed into the GPU). */
+  reballing: boolean;
+  /** Current reballing step, 0..REBALL_STEPS - 1. */
+  step: number;
+}
+
+export const REBALL_STEPS = 7;
+const STEP_SECONDS = 3.4;
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+/** Smoothstep of x between a and b. */
+function smooth(a: number, b: number, x: number) {
+  const t = clamp01((x - a) / (b - a));
+  return t * t * (3 - 2 * t);
 }
 
 // Board dimensions in world units (long axis = x, depth = z).
@@ -193,7 +217,21 @@ function makeBoardTextures() {
     const side = Math.abs(mz) < 1;
     pad(mx, mz, (side ? MEM_D : MEM_W) + 0.1, (side ? MEM_W : MEM_D) + 0.1);
   }
-  pad(GPU_X, GPU_Z, PKG + 0.12, PKG + 0.12);
+  // GPU footprint: 13×13 BGA pad grid (center 3×3 depopulated).
+  for (let bx = 0; bx < 13; bx++) {
+    for (let bz = 0; bz < 13; bz++) {
+      if (bx > 4 && bx < 8 && bz > 4 && bz < 8) continue;
+      const [x, z] = px(GPU_X + (bx - 6) * 0.16, GPU_Z + (bz - 6) * 0.16);
+      c.fillStyle = '#c9a25a';
+      c.beginPath();
+      c.arc(x, z, pxLen(0.05), 0, Math.PI * 2);
+      c.fill();
+      m.fillStyle = 'rgb(0,50,255)';
+      m.beginPath();
+      m.arc(x, z, pxLen(0.05), 0, Math.PI * 2);
+      m.fill();
+    }
+  }
 
   // Silkscreen: component outlines, reference designators, polarity marks.
   c.strokeStyle = c.fillStyle = '#d8e0e6';
@@ -265,6 +303,29 @@ function makeChipTexture(lines: string[], bg: string, fg: string, w = 256, h = 2
   return tex;
 }
 
+/** Canvas texture drawn by a callback (sRGB color). */
+function drawTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  draw(canvas.getContext('2d')!, w, h);
+  const tex = new CanvasTexture(canvas);
+  tex.colorSpace = SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** Fine horizontal grain of brushed / laser-cut steel. */
+function brushed(c: CanvasRenderingContext2D, w: number, h: number, base: string, seed: number) {
+  const rand = rng(seed);
+  c.fillStyle = base;
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < h * 1.5; i++) {
+    c.fillStyle = rand() < 0.5 ? `rgba(255,255,255,${rand() * 0.08})` : `rgba(0,0,0,${rand() * 0.1})`;
+    c.fillRect(rand() * w * -0.3, rand() * h, w * (0.4 + rand()), 1);
+  }
+}
+
 /** Box material set where only the top face (+y) gets the texture. */
 function topTextured(side: MeshStandardMaterial, top: MeshStandardMaterial): Material[] {
   return [side, side, top, side, side, side];
@@ -315,14 +376,14 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
   const cyanLight = new PointLight(0x06b6d4, 30, 18);
   cyanLight.position.set(-4.0, 3.0, -2.5);
   scene.add(cyanLight);
-  const thermalSpot = new PointLight(0xff2a00, 0, 8);
-  thermalSpot.position.set(GPU_X + 0.6, 1.4, GPU_Z + 0.5);
-  scene.add(thermalSpot);
 
+  // The pivot rotates and zooms; the assembly offset picks what sits at its center.
+  const pivot = new Group();
+  scene.add(pivot);
   const assembly = new Group();
   // Center the card's visual mass (board + bracket) around the origin.
   assembly.position.x = 0.15;
-  scene.add(assembly);
+  pivot.add(assembly);
 
   // --- PCB ---------------------------------------------------------------
   const { map, mrMap } = makeBoardTextures();
@@ -473,31 +534,15 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
     assembly.add(inst);
   }
 
-  // --- GPU: solder ball matrix + package + die -----------------------------
-  const balls = new Group();
-  const ballGeo = track(new SphereGeometry(0.058, 12, 12));
-  const ballMat = track(
-    new MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.12, emissive: 0x06b6d4, emissiveIntensity: 0.12 }),
-  );
-  const hotspotMat = track(new MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15, emissive: 0x000000 }));
+  // --- GPU: package + die (solder balls live in the reballing rig) -------
   const gridCount = 13;
   const spacing = 0.16;
   const offset = ((gridCount - 1) * spacing) / 2;
-  for (let bx = 0; bx < gridCount; bx++) {
-    for (let bz = 0; bz < gridCount; bz++) {
-      if (bx > 4 && bx < 8 && bz > 4 && bz < 8) continue;
-      const hot = bx === 9 && bz === 8;
-      const ball = new Mesh(ballGeo, hot ? hotspotMat : ballMat);
-      ball.position.set(bx * spacing - offset, 0, bz * spacing - offset);
-      balls.add(ball);
-    }
-  }
-  balls.position.set(GPU_X, -0.15, GPU_Z);
-  assembly.add(balls);
 
   const chip = new Group();
   const packageMat = track(new MeshStandardMaterial({ color: 0x0f4a3a, metalness: 0.3, roughness: 0.45 }));
-  chip.add(new Mesh(track(new BoxGeometry(PKG, 0.1, PKG)), packageMat));
+  const pkgMesh = new Mesh(track(new BoxGeometry(PKG, 0.1, PKG)), packageMat);
+  chip.add(pkgMesh);
   // Package-side capacitors around the die.
   const pkgCapGeo = track(new BoxGeometry(0.07, 0.04, 0.04));
   const pkgCapMat = track(new MeshStandardMaterial({ color: 0xa88654, roughness: 0.4, metalness: 0.4 }));
@@ -516,7 +561,46 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
   }
   const dieMat = track(
     new MeshStandardMaterial({
-      map: track(makeChipTexture([], '#232a33', '#6f7b88')),
+      // Die backside: mirror-polished silicon with a laser-etched marking.
+      map: track(
+        drawTexture(512, 512, (c, w, h) => {
+          const g = c.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#2e3742');
+          g.addColorStop(0.45, '#1a2028');
+          g.addColorStop(0.55, '#3a4552');
+          g.addColorStop(1, '#151a21');
+          c.fillStyle = g;
+          c.fillRect(0, 0, w, h);
+          // Faint polishing marks.
+          const rand = rng(23);
+          for (let i = 0; i < 160; i++) {
+            c.strokeStyle = `rgba(255,255,255,${rand() * 0.04})`;
+            c.beginPath();
+            const y = rand() * h;
+            c.moveTo(0, y);
+            c.lineTo(w, y + (rand() - 0.5) * 40);
+            c.stroke();
+          }
+          c.fillStyle = 'rgba(170, 182, 196, 0.6)';
+          c.textAlign = 'center';
+          c.font = '600 46px monospace';
+          c.fillText('GPU-B13-A1', w / 2, h * 0.44);
+          c.font = '500 30px monospace';
+          c.fillText('2316 · K9X42.00', w / 2, h * 0.56);
+          // Small 2D data-matrix code.
+          const cell = 6;
+          const ox = w / 2 - 6 * cell;
+          const oy = h * 0.65;
+          for (let y = 0; y < 12; y++)
+            for (let x = 0; x < 12; x++)
+              if (x === 0 || y === 11 || (y === 0 && x % 2 === 0) || (x === 11 && y % 2 === 1) || rand() < 0.45)
+                c.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+          // Pin-1 dot.
+          c.beginPath();
+          c.arc(w * 0.1, h * 0.1, 12, 0, Math.PI * 2);
+          c.fill();
+        }),
+      ),
       metalness: 0.9,
       roughness: 0.12,
       emissive: 0xf59e0b,
@@ -529,6 +613,423 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
   chip.add(die);
   chip.position.set(GPU_X, 0.02, GPU_Z);
   assembly.add(chip);
+
+  // --- Reballing rig --------------------------------------------------------
+  // Parts on the board live in rigBoard; parts on the package underside live in
+  // rigChip, so they follow the chip when it lifts and flips.
+  const BALL_R = 0.058;
+  const PKG_BOTTOM = -0.05; // chip-local y of the package underside
+  const SEAT_Y = BOARD_TOP + 2 * BALL_R * 0.85 - PKG_BOTTOM; // chip y when soldered
+  const LIFT_Y = 0.75;
+  const PARKED_Y = 3.6; // nozzle and stencil out of frame
+  const STENCIL_Y = LIFT_Y - PKG_BOTTOM + 0.02;
+
+  const cells: Array<{ x: number; z: number; sweep: number; drop: number }> = [];
+  let defect = -1;
+  const rigRand = rng(77);
+  for (let bx = 0; bx < gridCount; bx++) {
+    for (let bz = 0; bz < gridCount; bz++) {
+      if (bx > 4 && bx < 8 && bz > 4 && bz < 8) continue;
+      if (bx === 9 && bz === 8) defect = cells.length;
+      cells.push({ x: bx * spacing - offset, z: bz * spacing - offset, sweep: bx / (gridCount - 1), drop: rigRand() });
+    }
+  }
+
+  const rigBoard = new Group();
+  rigBoard.position.set(GPU_X, 0, GPU_Z);
+  assembly.add(rigBoard);
+  const rigChip = new Group();
+  chip.add(rigChip);
+
+  // Package underside: substrate solder mask, pad openings, fan-out traces,
+  // A1 corner mark and silkscreen. Canvas top maps to local z = +PKG/2.
+  const toPkg = (v: number, size: number) => ((v + PKG / 2) / PKG) * size;
+  const pkgBottomMat = track(
+    new MeshStandardMaterial({
+      metalness: 0.35,
+      roughness: 0.5,
+      map: track(
+        drawTexture(1024, 1024, (c, w, h) => {
+          const rand = rng(31);
+          c.fillStyle = '#0d4436';
+          c.fillRect(0, 0, w, h);
+          for (let i = 0; i < 4000; i++) {
+            c.fillStyle = `rgba(255,255,255,${rand() * 0.035})`;
+            c.fillRect(rand() * w, rand() * h, 2, 2);
+          }
+          c.strokeStyle = 'rgba(120, 200, 160, 0.22)';
+          c.lineWidth = 2;
+          for (const cell of cells) {
+            const x = toPkg(cell.x, w);
+            const y = toPkg(-cell.z, h);
+            const dx = Math.sign(cell.x) || 1;
+            c.beginPath();
+            c.moveTo(x, y);
+            c.lineTo(x + dx * 22, y + (rand() < 0.5 ? -22 : 22));
+            c.stroke();
+          }
+          for (const cell of cells) {
+            const x = toPkg(cell.x, w);
+            const y = toPkg(-cell.z, h);
+            c.fillStyle = '#062a21';
+            c.beginPath();
+            c.arc(x, y, 27, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#c98b4f';
+            c.beginPath();
+            c.arc(x, y, 21, 0, Math.PI * 2);
+            c.fill();
+          }
+          // A1 corner triangle.
+          c.fillStyle = '#e8e2c8';
+          c.beginPath();
+          c.moveTo(18, 18);
+          c.lineTo(70, 18);
+          c.lineTo(18, 70);
+          c.fill();
+          c.font = '600 26px monospace';
+          c.textAlign = 'center';
+          c.fillText('A1', 92, 46);
+          c.fillText('BGA · 13×13 · PITCH 0.80 · Ø0.45 SnPb', w / 2, h - 24);
+          c.save();
+          c.translate(w - 26, h / 2);
+          c.rotate(-Math.PI / 2);
+          c.fillText('SUBSTRATE · 160 BALLS', 0, 0);
+          c.restore();
+        }),
+      ),
+    }),
+  );
+  // Package top: substrate around the die, cap pads, fiducials and silkscreen.
+  // Canvas top maps to local z = -PKG/2.
+  const pkgTopMat = track(
+    new MeshStandardMaterial({
+      metalness: 0.3,
+      roughness: 0.45,
+      map: track(
+        drawTexture(1024, 1024, (c, w, h) => {
+          const rand = rng(41);
+          c.fillStyle = '#0f4a3a';
+          c.fillRect(0, 0, w, h);
+          for (let i = 0; i < 5000; i++) {
+            c.fillStyle = `rgba(255,255,255,${rand() * 0.04})`;
+            c.fillRect(rand() * w, rand() * h, 2, 2);
+          }
+          // Copper ring under the mask and the die outline.
+          c.strokeStyle = 'rgba(201, 139, 79, 0.35)';
+          c.lineWidth = 10;
+          c.strokeRect(30, 30, w - 60, h - 60);
+          const die = (1.25 / PKG) * w;
+          c.strokeStyle = 'rgba(230, 226, 200, 0.5)';
+          c.lineWidth = 3;
+          c.strokeRect((w - die) / 2 - 12, (h - die) / 2 - 12, die + 24, die + 24);
+          // Gold fiducials in three corners.
+          c.fillStyle = '#d4a548';
+          for (const [x, y] of [[70, h - 70], [w - 70, 70], [w - 70, h - 70]]) {
+            c.beginPath();
+            c.arc(x, y, 12, 0, Math.PI * 2);
+            c.fill();
+          }
+          // A1 mark and silkscreen.
+          c.fillStyle = '#e8e2c8';
+          c.beginPath();
+          c.moveTo(55, 55);
+          c.lineTo(110, 55);
+          c.lineTo(55, 110);
+          c.fill();
+          c.font = '600 28px monospace';
+          c.textAlign = 'center';
+          c.fillText('GPU SUBSTRATE · FCBGA', w / 2, h - 62);
+          c.fillText('REV A1 · MSL 3', w / 2, 86);
+        }),
+      ),
+    }),
+  );
+  pkgMesh.material = [packageMat, packageMat, pkgTopMat, pkgBottomMat, packageMat, packageMat];
+
+  const rigDummy = new Object3D();
+  function setInstance(mesh: InstancedMesh, i: number, x: number, y: number, z: number, sxz: number, sy: number) {
+    rigDummy.position.set(x, y, z);
+    rigDummy.scale.set(Math.max(sxz, 1e-4), Math.max(sy, 1e-4), Math.max(sxz, 1e-4));
+    rigDummy.updateMatrix();
+    mesh.setMatrixAt(i, rigDummy.matrix);
+  }
+  function makeInstanced(geo: BoxGeometry | CylinderGeometry | SphereGeometry, mat: Material, parent: Group) {
+    const mesh = new InstancedMesh(geo, mat, cells.length);
+    mesh.frustumCulled = false;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  // Copper pads on the board and on the package underside.
+  const padGeo = track(new CylinderGeometry(0.05, 0.05, 0.008, 16));
+  const padMat = track(new MeshStandardMaterial({ color: 0xd08a4e, metalness: 1, roughness: 0.22 }));
+  const boardPads = makeInstanced(padGeo, padMat, rigBoard);
+  const chipPads = makeInstanced(padGeo, padMat, rigChip);
+  cells.forEach((c, i) => {
+    setInstance(boardPads, i, c.x, BOARD_TOP + 0.004, c.z, 1, 1);
+    setInstance(chipPads, i, c.x, PKG_BOTTOM - 0.004, c.z, 1, 1);
+  });
+
+  // Old solder (dull, oxidized) and the new spheres (bright, fresh).
+  const sphereGeo = track(new SphereGeometry(BALL_R, 14, 12));
+  const oldMat = track(
+    new MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.75, roughness: 0.5, emissive: 0xff5a00, emissiveIntensity: 0 }),
+  );
+  const newMat = track(
+    new MeshStandardMaterial({ color: 0xeef2f6, metalness: 1, roughness: 0.08, emissive: 0xff6a00, emissiveIntensity: 0 }),
+  );
+  const defectMat = track(
+    new MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.75, roughness: 0.5, emissive: 0xff1e00, emissiveIntensity: 0 }),
+  );
+  const oldBalls = makeInstanced(sphereGeo, oldMat, rigChip);
+  const boardResidue = makeInstanced(sphereGeo, oldMat, rigBoard);
+  const newBalls = makeInstanced(sphereGeo, newMat, rigChip);
+  const defectBall = new Mesh(sphereGeo, defectMat);
+  rigChip.add(defectBall);
+
+  // Flux film over the package pads.
+  const fluxMat = track(
+    new MeshStandardMaterial({ color: 0xf5b84a, transparent: true, opacity: 0, roughness: 0.05, metalness: 0, depthWrite: false }),
+  );
+  const flux = new Mesh(track(new BoxGeometry(2.05, 0.006, 2.05)), fluxMat);
+  flux.position.y = PKG_BOTTOM - 0.003;
+  rigChip.add(flux);
+
+  // Desoldering wick bars that sweep across both footprints.
+  const braidTex = track(
+    drawTexture(64, 64, (c, w, h) => {
+      c.fillStyle = '#7a4520';
+      c.fillRect(0, 0, w, h);
+      c.lineWidth = 3;
+      for (let i = -h; i < w + h; i += 8) {
+        c.strokeStyle = '#d89257';
+        c.beginPath();
+        c.moveTo(i, 0);
+        c.lineTo(i + h, h);
+        c.stroke();
+        c.strokeStyle = '#b9733d';
+        c.beginPath();
+        c.moveTo(i + h, 0);
+        c.lineTo(i, h);
+        c.stroke();
+      }
+    }),
+  );
+  braidTex.wrapS = braidTex.wrapT = RepeatWrapping;
+  braidTex.repeat.set(1, 10);
+  const braidMat = track(new MeshStandardMaterial({ map: braidTex, metalness: 0.85, roughness: 0.4 }));
+  const braidGeo = track(new BoxGeometry(0.22, 0.04, 2.15));
+  const boardBraid = new Mesh(braidGeo, braidMat);
+  const chipBraid = new Mesh(braidGeo, braidMat);
+  boardBraid.position.y = BOARD_TOP + 0.025;
+  chipBraid.position.y = LIFT_Y - PKG_BOTTOM + 0.03;
+  rigBoard.add(boardBraid, chipBraid);
+
+  // Laser-cut stencil: a steel sheet with one hole per ball (alpha-tested).
+  const STENCIL_SIZE = 2.9;
+  const holes = document.createElement('canvas');
+  holes.width = holes.height = 512;
+  const hc = holes.getContext('2d')!;
+  hc.fillStyle = '#fff';
+  hc.fillRect(0, 0, 512, 512);
+  hc.fillStyle = '#000';
+  for (const c of cells) {
+    hc.beginPath();
+    hc.arc(((c.x + STENCIL_SIZE / 2) / STENCIL_SIZE) * 512, ((c.z + STENCIL_SIZE / 2) / STENCIL_SIZE) * 512, (0.07 / STENCIL_SIZE) * 512, 0, Math.PI * 2);
+    hc.fill();
+  }
+  const stencilMat = track(
+    new MeshStandardMaterial({
+      metalness: 1,
+      roughness: 0.3,
+      map: track(
+        drawTexture(1024, 1024, (c, w, h) => {
+          brushed(c, w, h, '#cfd6de', 5);
+          const hole = (v: number) => ((v + STENCIL_SIZE / 2) / STENCIL_SIZE) * w;
+          // Laser-cut halo around each aperture.
+          c.strokeStyle = 'rgba(70, 60, 40, 0.45)';
+          c.lineWidth = 3;
+          for (const cell of cells) {
+            c.beginPath();
+            c.arc(hole(cell.x), hole(cell.z), (0.075 / STENCIL_SIZE) * w, 0, Math.PI * 2);
+            c.stroke();
+          }
+          // Etched markings in the margin.
+          c.fillStyle = 'rgba(40, 46, 54, 0.75)';
+          c.font = '600 34px monospace';
+          c.textAlign = 'center';
+          c.fillText('REBALLING STENCIL · Ø0.45 mm · t 0.30', w / 2, 70);
+          c.fillText('PITCH 0.80 mm · 13×13 · ALIGN ▲ A1', w / 2, h - 50);
+          c.strokeStyle = 'rgba(40, 46, 54, 0.6)';
+          c.lineWidth = 3;
+          const m = hole(-offset - 0.18);
+          c.strokeRect(m, m, w - 2 * m, h - 2 * m);
+          c.beginPath();
+          c.moveTo(m - 30, m + 40);
+          c.lineTo(m - 10, m + 10);
+          c.lineTo(m + 10, m + 40);
+          c.closePath();
+          c.fillStyle = 'rgba(40, 46, 54, 0.75)';
+          c.fill();
+        }),
+      ),
+      alphaMap: track(new CanvasTexture(holes)),
+      alphaTest: 0.5,
+      side: DoubleSide,
+    }),
+  );
+  const stencil = new Mesh(track(new BoxGeometry(STENCIL_SIZE, 0.03, STENCIL_SIZE)), stencilMat);
+  stencil.position.y = PARKED_Y;
+  rigBoard.add(stencil);
+
+  // Hot-air nozzle of the BGA rework station (square hood + tube).
+  const nozzleMat = track(
+    new MeshStandardMaterial({
+      metalness: 1,
+      roughness: 0.32,
+      side: DoubleSide,
+      map: track(
+        drawTexture(512, 256, (c, w, h) => {
+          brushed(c, w, h, '#b8c0c8', 9);
+          c.fillStyle = 'rgba(30, 36, 44, 0.7)';
+          c.font = '600 22px monospace';
+          c.textAlign = 'center';
+          for (let i = 0; i < 4; i++) c.fillText('HOT AIR · 41×41', (i + 0.5) * (w / 4), h * 0.6);
+        }),
+      ),
+    }),
+  );
+  const nozzle = new Group();
+  const hood = new Mesh(track(new CylinderGeometry(0.26, 1.6, 0.45, 4, 1, true)), nozzleMat);
+  hood.rotation.y = Math.PI / 4;
+  const tube = new Mesh(track(new CylinderGeometry(0.16, 0.16, 0.9, 24)), nozzleMat);
+  tube.position.y = 0.67;
+  const heatLight = new PointLight(0xff6a00, 0, 6);
+  heatLight.position.y = -0.2;
+  nozzle.add(hood, tube, heatLight);
+  nozzle.position.y = PARKED_Y;
+  rigBoard.add(nozzle);
+
+  // --- Thermal camera: hot point over the cracked joint ----------------------
+  const thermalSpot = new PointLight(0xff2a00, 0, 3);
+  thermalSpot.position.set(cells[defect].x, SEAT_Y + 0.6, cells[defect].z);
+  rigBoard.add(thermalSpot);
+  const hotPointMat = track(
+    new MeshBasicMaterial({ color: 0xff3b00, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }),
+  );
+  const hotPoint = new Mesh(track(new SphereGeometry(0.16, 20, 16)), hotPointMat);
+  hotPoint.position.set(cells[defect].x, SEAT_Y + 0.16, cells[defect].z);
+  rigBoard.add(hotPoint);
+  const colors = {
+    board: new Color(0xffffff),
+    boardHot: new Color(0xd9a0c8),
+    pkg: new Color(0x0f4a3a),
+    pkgHot: new Color(0x3b0764),
+    dieGlow: new Color(0xf59e0b),
+    dieHot: new Color(0xff4500),
+  };
+
+  let zoom = 0;
+  let lastStep = -1;
+  let stepStart = 0;
+  let heat = 0;
+  const greenGlow = new Color(0x22c55e);
+
+  /** Drives the reballing rig from the current step and its progress (0..1). */
+  function updateReball(step: number, elapsed: number, t: number, dt: number, glowDefect: boolean) {
+    /** Frame-rate independent lerp factor (k is the per-frame factor at 60 fps). */
+    const damp = (k: number) => 1 - Math.pow(1 - k, dt * 60);
+    if (step !== lastStep) {
+      lastStep = step;
+      stepStart = elapsed;
+    }
+    const p = opts.reducedMotion ? 1 : clamp01((elapsed - stepStart) / STEP_SECONDS);
+
+    // Chip: seated → lifted (1) → flipped for reballing (2-5) → flipped back and seated (6).
+    let chipTarget = SEAT_Y;
+    let flipTarget = 0;
+    if (step === 1) chipTarget = SEAT_Y + (LIFT_Y - SEAT_Y) * smooth(0.4, 0.8, p);
+    else if (step >= 2 && step <= 5) {
+      chipTarget = LIFT_Y;
+      flipTarget = Math.PI;
+    } else if (step === 6) chipTarget = LIFT_Y + (SEAT_Y - LIFT_Y) * smooth(0.35, 0.6, p);
+    chip.position.y += (chipTarget - chip.position.y) * damp(0.12);
+    chip.rotation.x += (flipTarget - chip.rotation.x) * damp(0.08);
+
+    // Solder: old joints melt into residue, the wick clears it, new spheres drop in.
+    const oldShape = step === 0 ? 0 : step === 1 ? smooth(0.4, 0.7, p) : 1;
+    const sweepPos = step < 2 ? -1 : step === 2 ? -0.15 + 1.3 * smooth(0.3, 0.95, p) : 2;
+    const oldSy = 0.85 - 0.53 * oldShape;
+    const oldSxz = 1 + 0.12 * oldShape;
+    const residue = step === 1 ? oldShape : step === 2 ? 1 : 0;
+    const newSy = step === 6 ? 1 - 0.15 * smooth(0.35, 0.6, p) : 1;
+    cells.forEach((c, i) => {
+      const keep = step < 2 ? 1 : clamp01((c.sweep - sweepPos) / 0.08);
+      const sxz = oldSxz * keep;
+      const sy = oldSy * keep;
+      if (i === defect) {
+        setInstance(oldBalls, i, 0, 0, 0, 0, 0);
+        defectBall.position.set(c.x, PKG_BOTTOM - BALL_R * sy, c.z);
+        defectBall.scale.set(Math.max(sxz, 1e-4), Math.max(sy, 1e-4), Math.max(sxz, 1e-4));
+      } else setInstance(oldBalls, i, c.x, PKG_BOTTOM - BALL_R * sy, c.z, sxz, sy);
+
+      const r = residue * keep;
+      setInstance(boardResidue, i, c.x, BOARD_TOP + BALL_R * 0.3 * r, c.z, 1.1 * r, 0.3 * r);
+
+      const q = step < 4 ? 0 : step === 4 ? clamp01((p - c.drop * 0.6) / 0.3) : 1;
+      const lift = (1 - q * q) * 1.1; // falls with gravity (chip is flipped: -y is up)
+      const shown = q > 0 ? 1 : 0;
+      setInstance(newBalls, i, c.x, PKG_BOTTOM - BALL_R * newSy - lift, c.z, shown, shown * newSy);
+    });
+    oldBalls.instanceMatrix.needsUpdate = true;
+    boardResidue.instanceMatrix.needsUpdate = true;
+    newBalls.instanceMatrix.needsUpdate = true;
+
+    // Wick sweeps during step 2.
+    const braidX = -offset - 0.1 + sweepPos * (2 * offset + 0.2);
+    boardBraid.visible = chipBraid.visible = step === 2 && sweepPos > -0.12 && sweepPos < 1.12;
+    boardBraid.position.x = chipBraid.position.x = braidX;
+
+    // Flux over the package pads while the stencil and spheres are applied.
+    const fluxTarget = step === 3 ? 0.5 * smooth(0, 0.4, p) : step === 4 ? 0.5 : step === 5 ? 0.5 * (1 - smooth(0.5, 0.9, p)) : 0;
+    fluxMat.opacity += (fluxTarget - fluxMat.opacity) * damp(0.1);
+    flux.visible = fluxMat.opacity > 0.01;
+
+    // Stencil rests on the flipped package in steps 3-4 and lifts before reflow.
+    const stencilTarget = step === 3 || step === 4 || (step === 5 && p < 0.3) ? STENCIL_Y : PARKED_Y;
+    stencil.position.y += (stencilTarget - stencil.position.y) * damp(0.08);
+    stencil.visible = stencil.position.y < PARKED_Y - 0.2;
+
+    // Nozzle and heat: removal (1), sphere reflow (5), final mounting (6).
+    let nozzleTarget = PARKED_Y;
+    let heatTarget = 0;
+    if (step === 1) {
+      nozzleTarget = chip.position.y + 0.15 + 0.3;
+      heatTarget = smooth(0.05, 0.3, p) * (1 - smooth(0.85, 1, p));
+    } else if (step === 5 && p > 0.3) {
+      nozzleTarget = LIFT_Y - PKG_BOTTOM + 2 * BALL_R + 0.3;
+      heatTarget = smooth(0.4, 0.6, p) * (1 - smooth(0.9, 1, p));
+    } else if (step === 6 && p > 0.55) {
+      nozzleTarget = SEAT_Y + 0.15 + 0.3;
+      heatTarget = smooth(0.6, 0.75, p) * (1 - smooth(0.9, 1, p));
+    }
+    nozzle.position.y += (nozzleTarget - nozzle.position.y) * damp(0.08);
+    nozzle.visible = nozzle.position.y < PARKED_Y - 0.2;
+    heat += (heatTarget - heat) * damp(0.1);
+    heatLight.intensity = heat * 25;
+    oldMat.emissiveIntensity = heat * 0.8;
+    newMat.emissiveIntensity = heat * 1.2;
+
+    // The cracked joint pulses red during diagnosis.
+    defectMat.emissiveIntensity = step === 0 && glowDefect ? 1.2 + Math.sin(t * 6) * 0.6 : heat * 0.8;
+
+    // Final test: the die glows green once the GPU is mounted again.
+    if (step === 6 && p > 0.85) {
+      dieMat.emissive.lerp(greenGlow, damp(0.1));
+      dieMat.emissiveIntensity = 0.6;
+    }
+  }
 
   // --- Interaction (mouse + touch drag, hover parallax) --------------------
   let targetRotY = 0.3;
@@ -586,14 +1087,6 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
   });
   ro.observe(wrapper);
 
-  const colors = {
-    board: new Color(0xffffff),
-    boardHot: new Color(0xd9a0c8),
-    pkg: new Color(0x0f4a3a),
-    pkgHot: new Color(0x3b0764),
-    dieGlow: new Color(0xf59e0b),
-    dieHot: new Color(0xff4500),
-  };
 
   const timer = new Timer();
   let raf = 0;
@@ -603,34 +1096,34 @@ export function mountSceneB(wrapper: HTMLElement, state: SceneBState, opts: { re
     raf = requestAnimationFrame(animate);
     if (!visible) return;
     timer.update(now);
+    // rAF timestamps can trail the first performance.now() read: never negative.
+    const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1);
     const t = opts.reducedMotion ? 0 : timer.getElapsed();
     const k = dragging ? 0.12 : 0.06;
     const sway = dragging ? 0 : Math.sin(t * 0.6) * 0.15;
-    assembly.rotation.y += (targetRotY + sway - assembly.rotation.y) * k;
-    assembly.rotation.x += (targetRotX - assembly.rotation.x) * k;
+    pivot.rotation.y += (targetRotY + sway - pivot.rotation.y) * k;
+    pivot.rotation.x += (targetRotX - zoom * 0.35 - pivot.rotation.x) * k;
 
-    const chipY = state.exploded ? 0.95 + Math.sin(t * 2) * 0.04 : 0.02;
-    const ballsY = state.exploded ? 0.32 : -0.15;
-    chip.position.y += (chipY - chip.position.y) * 0.08;
-    balls.position.y += (ballsY - balls.position.y) * 0.08;
+    // Zoom into the GPU for the reballing sequence.
+    const zoomTarget = state.reballing ? 1 : 0;
+    zoom += (zoomTarget - zoom) * (1 - Math.pow(0.94, dt * 60));
+    pivot.scale.setScalar(1 + zoom * 1.25);
+    pivot.position.y = -zoom * 0.85;
+    assembly.position.x = 0.15 + zoom * (-GPU_X - 0.15);
 
-    if (state.thermal) {
-      boardTopMat.color.lerp(colors.boardHot, 0.08);
-      packageMat.color.lerp(colors.pkgHot, 0.08);
-      dieMat.emissive.lerp(colors.dieHot, 0.1);
-      dieMat.emissiveIntensity = 0.75 + Math.sin(t * 6) * 0.25;
-      thermalSpot.intensity = 40 + Math.sin(t * 8) * 12;
-      hotspotMat.emissive.setHex(0xff1e00);
-      hotspotMat.emissiveIntensity = 1.4 + Math.sin(t * 10) * 0.6;
-    } else {
-      boardTopMat.color.lerp(colors.board, 0.08);
-      packageMat.color.lerp(colors.pkg, 0.08);
-      dieMat.emissive.lerp(colors.dieGlow, 0.08);
-      dieMat.emissiveIntensity = 0.12;
-      thermalSpot.intensity += (0 - thermalSpot.intensity) * 0.1;
-      hotspotMat.emissive.setHex(0x000000);
-      hotspotMat.emissiveIntensity = 0;
-    }
+    // Thermal camera look: tinted board and package, hot die, glowing hot point.
+    const hot = state.thermal;
+    boardTopMat.color.lerp(hot ? colors.boardHot : colors.board, 0.08);
+    packageMat.color.lerp(hot ? colors.pkgHot : colors.pkg, 0.08);
+    pkgTopMat.color.lerp(hot ? colors.boardHot : colors.board, 0.08);
+    dieMat.emissive.lerp(hot ? colors.dieHot : colors.dieGlow, 0.1);
+    dieMat.emissiveIntensity = hot ? 0.75 + Math.sin(t * 6) * 0.25 : 0.12;
+    thermalSpot.intensity += ((hot ? 40 + Math.sin(t * 8) * 12 : 0) - thermalSpot.intensity) * 0.1;
+    hotPointMat.opacity += ((hot ? 0.55 + Math.sin(t * 10) * 0.25 : 0) - hotPointMat.opacity) * 0.15;
+    hotPoint.visible = hotPointMat.opacity > 0.01;
+
+    // Outside the sequence the rig holds the soldered pose of step 0.
+    updateReball(state.reballing ? state.step : 0, timer.getElapsed(), t, dt, state.reballing || state.thermal);
 
     renderer.render(scene, camera);
   }

@@ -871,7 +871,6 @@ a.card:hover {
   background: var(--accent-2);
   box-shadow: 0 0 8px var(--accent-2);
 }
-.bga-panel[data-mode='exploded'] .bga-dot,
 .bga-panel[data-mode='thermal'] .bga-dot {
   animation: pulse-dot 2s infinite ease-in-out;
 }
@@ -907,17 +906,25 @@ a.card:hover {
 .bga-btn:hover {
   color: var(--text);
 }
-.bga-btn[data-toggle='exploded'][aria-pressed='true'] {
-  color: var(--text);
-  border-color: var(--accent);
-  background: rgb(47 140 255 / 0.2);
-  box-shadow: 0 8px 20px -8px rgb(47 140 255 / 0.5);
-}
 .bga-btn[data-toggle='thermal'][aria-pressed='true'] {
   color: #fecaca;
   border-color: rgb(239 68 68 / 0.6);
   background: rgb(239 68 68 / 0.22);
   box-shadow: 0 8px 20px -8px rgb(239 68 68 / 0.5);
+}
+.bga-btn[data-toggle='reballing'][aria-pressed='true'] {
+  color: #fde68a;
+  border-color: rgb(245 158 11 / 0.6);
+  background: rgb(245 158 11 / 0.2);
+  box-shadow: 0 8px 20px -8px rgb(245 158 11 / 0.5);
+}
+.bga-panel[data-mode='reballing'] .bga-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+.bga-panel[data-mode='reballing'] .bga-hud-top .bga-pill:first-child {
+  color: #fde68a;
 }
 @keyframes pulse-dot {
   0%,

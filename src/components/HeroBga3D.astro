@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import heroGpus from '../assets/hero-gpus.jpg';
 ---
 
-<div class="bga-panel" data-bga-viewer data-mode="exploded">
+<div class="bga-panel" data-bga-viewer data-mode="reballing">
   <!-- Fallback: only shown when WebGL is unavailable (lazy, so it is not downloaded otherwise). -->
   <Image
     class="bga-fallback"
@@ -23,14 +23,14 @@ import heroGpus from '../assets/hero-gpus.jpg';
   <div class="bga-hud-top" aria-hidden="true">
     <span class="bga-pill">
       <span class="bga-dot" data-hud-dot></span>
-      <span data-hud-label>Vista explosiva BGA</span>
+      <span data-hud-label>Proceso de reballing</span>
     </span>
     <span class="bga-pill">Matriz: <strong>13×13 BGA</strong></span>
   </div>
 
   <div class="bga-hud-bottom" hidden data-hud-controls>
     <div class="bga-actions" role="group" aria-label="Vista del modelo 3D">
-      <button type="button" class="bga-btn" data-toggle="exploded" aria-pressed="true">⚡ Vista explosiva</button>
+      <button type="button" class="bga-btn" data-toggle="reballing" aria-pressed="true">🔧 Reballing</button>
       <button type="button" class="bga-btn" data-toggle="thermal" aria-pressed="false">🌡️ Cámara térmica</button>
     </div>
     <span class="bga-pill bga-hint">Arrastrá o mové el cursor para rotar</span>
@@ -49,9 +49,20 @@ import heroGpus from '../assets/hero-gpus.jpg';
 
   const LABELS = {
     thermal: 'Térmica · hotspot detectado',
-    exploded: 'Vista explosiva BGA',
     nominal: 'Ensamble nominal PCB',
   };
+
+  const STEP_LABELS = [
+    'Diagnóstico · junta BGA fisurada',
+    'Retiro del chip con estación BGA',
+    'Limpieza de pads con malla',
+    'Flux y stencil sobre el chip',
+    'Colocación de esferas nuevas',
+    'Reflow · las esferas se funden',
+    'Montaje final · GPU reparado',
+  ];
+  const STEP_MS = 4200;
+  const LAST_STEP_MS = 6000;
 
   async function init(root: HTMLElement) {
     if (!supportsWebGL()) {
@@ -61,28 +72,48 @@ import heroGpus from '../assets/hero-gpus.jpg';
     const stage = root.querySelector<HTMLElement>('[data-bga-stage]')!;
     const controls = root.querySelector<HTMLElement>('[data-hud-controls]')!;
     const label = root.querySelector<HTMLElement>('[data-hud-label]')!;
-    const btnExploded = root.querySelector<HTMLButtonElement>('[data-toggle="exploded"]')!;
     const btnThermal = root.querySelector<HTMLButtonElement>('[data-toggle="thermal"]')!;
+    const btnReballing = root.querySelector<HTMLButtonElement>('[data-toggle="reballing"]')!;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const state = { exploded: true, thermal: false };
+    // With reduced motion the sequence holds on its most telling frame (new spheres on the stencil).
+    const state = { thermal: false, reballing: true, step: reducedMotion ? 4 : 0 };
+    let timer = 0;
+
+    function schedule() {
+      clearTimeout(timer);
+      if (reducedMotion || !state.reballing) return;
+      timer = window.setTimeout(
+        () => {
+          state.step = (state.step + 1) % STEP_LABELS.length;
+          update();
+          schedule();
+        },
+        state.step === STEP_LABELS.length - 1 ? LAST_STEP_MS : STEP_MS,
+      );
+    }
 
     function update() {
-      const mode = state.thermal ? 'thermal' : state.exploded ? 'exploded' : 'nominal';
+      const mode = state.reballing ? 'reballing' : state.thermal ? 'thermal' : 'nominal';
       root.dataset.mode = mode;
-      label.textContent = LABELS[mode];
-      btnExploded.setAttribute('aria-pressed', String(state.exploded));
+      label.textContent = state.reballing ? STEP_LABELS[state.step] : LABELS[mode];
+      btnReballing.setAttribute('aria-pressed', String(state.reballing));
       btnThermal.setAttribute('aria-pressed', String(state.thermal));
     }
 
-    btnExploded.addEventListener('click', () => {
-      state.exploded = !state.exploded;
-      if (!state.exploded) state.thermal = false;
+    btnReballing.addEventListener('click', () => {
+      state.reballing = !state.reballing;
+      if (state.reballing) {
+        state.thermal = false;
+        state.step = reducedMotion ? 4 : 0;
+      }
       update();
+      schedule();
     });
     btnThermal.addEventListener('click', () => {
       state.thermal = !state.thermal;
-      if (state.thermal) state.exploded = true;
+      if (state.thermal) state.reballing = false;
       update();
+      schedule();
     });
 
     // three.js is loaded lazily so it never blocks the first paint (LCP).
@@ -97,6 +128,7 @@ import heroGpus from '../assets/hero-gpus.jpg';
     requestAnimationFrame(() => root.classList.add('is-ready'));
     controls.hidden = false;
     update();
+    schedule();
   }
 
   const idle = (cb: () => void) =>
