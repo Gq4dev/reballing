@@ -1420,6 +1420,44 @@ section[id] {
     linear-gradient(180deg, rgb(7 9 14 / 0.6) 0%, transparent 25%, transparent 70%, var(--bg) 100%);
 }
 
+/* Services: blurred brand logo beside the heading, fading into the background */
+.services-branded > .container {
+  position: relative;
+  isolation: isolate;
+}
+.services-branded .section-head,
+.services-branded .bento {
+  position: relative;
+  z-index: 1;
+}
+.services-brand {
+  position: absolute;
+  z-index: 0;
+  top: -6rem;
+  right: -2rem;
+  width: 560px;
+  aspect-ratio: 1600 / 882;
+  pointer-events: none;
+  /* Soft edges all around, stronger towards the title. */
+  -webkit-mask-image: radial-gradient(ellipse 46% 44% at 52% 50%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 44% at 52% 50%, #000 40%, transparent 100%);
+}
+.services-brand img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  filter: blur(2px) saturate(0.95);
+}
+@media (max-width: 1100px) {
+  .services-brand { width: 440px; right: -1rem; }
+}
+@media (max-width: 760px) {
+  /* No room beside the title on phones: sit behind it, fainter. */
+  .services-brand { width: 100%; right: 0; top: -2rem; }
+  .services-brand img { opacity: 0.28; }
+}
+
 /* Service cards: faint background photo */
 .bento-card {
   isolation: isolate;

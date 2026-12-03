@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { Image } from 'astro:assets';
 import labPhoto from '../assets/equipos/lab-osciloscopios-siglent-logo.jpg';
+import brandLogoPhoto from '../assets/brand/hero-logo-reballing.jpg';
 import heroBoardPhoto from '../assets/equipos/hero-placa-integrados.jpg';
 import eqMedicion from '../assets/equipos/osciloscopio-siglent-medicion.jpg';
 import eqMicroscopio from '../assets/equipos/microscopio-rf4.jpg';
@@ -80,8 +81,11 @@ const equipment = [
     </div>
   </section>
 
-  <section id="servicios" class="section-alt">
+  <section id="servicios" class="section-alt services-branded">
     <div class="container">
+      <div class="services-brand" aria-hidden="true">
+        <Image src={brandLogoPhoto} alt="" widths={[640, 1100]} sizes="(min-width: 761px) 560px, 100vw" format="webp" quality={65} loading="lazy" />
+      </div>
       <div class="section-head">
         <span class="eyebrow">Servicios</span>
         <h2>Servicios de reparación especializados</h2>
