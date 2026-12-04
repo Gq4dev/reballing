@@ -19,7 +19,7 @@ import CtaBand from '../components/CtaBand.astro';
 import HeroBga3D from '../components/HeroBga3D.astro';
 import BentoServices from '../components/BentoServices.astro';
 import PreDiagnosis from '../components/PreDiagnosis.astro';
-import { site } from '../config/site';
+import { site, whatsappLink } from '../config/site';
 import { generalFaqs } from '../data/services';
 import { testimonials } from '../data/testimonials';
 import { faqSchema, videoSchema } from '../lib/schema';
@@ -33,6 +33,14 @@ const reasons = [
   { title: 'Diagnóstico a nivel componente', text: 'Ubicamos el componente que falla para reparar solo lo necesario.' },
   { title: 'Presupuesto fijo', text: 'Presupuesto fijo según la gama del equipo. Solo se modifica si hay que reemplazar algún componente de mayor costo.' },
   { title: 'Envíos', text: site.shippingLabel },
+];
+
+const tradeServices = [
+  'Reparaciones electrónicas de alta complejidad.',
+  'Recepción de placas derivadas por otros servicios técnicos.',
+  'Diagnóstico y reparación a nivel componente.',
+  'Atención a profesionales de todo el país.',
+  'Comunicación técnica del diagnóstico y trabajo realizado.',
 ];
 
 const featured = videos.rogRtx3070Ti;
@@ -94,6 +102,21 @@ const equipment = [
         <p class="muted">Especialistas en hardware de alto rendimiento y reparación de placas a nivel componente.</p>
       </div>
       <BentoServices />
+    </div>
+  </section>
+
+  <section id="gremio">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Gremio</span>
+        <h2>Servicio técnico para profesionales y comercios</h2>
+      </div>
+      <ul class="check-list">
+        {tradeServices.map((s) => <li><Icon name="check" size={20} /> {s}</li>)}
+      </ul>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={whatsappLink('Hola, soy técnico/comercio y quiero consultar por una reparación para el gremio.')} target="_blank" rel="noopener">Consultar como gremio</a>
+      </div>
     </div>
   </section>
 

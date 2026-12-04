@@ -54,6 +54,11 @@ export const services: Service[] = [
       'Cortocircuito, olor a quemado o componentes dañados',
       'Ventiladores que no giran o temperaturas muy altas',
       'Conector PCIe, HDMI o DisplayPort dañado',
+      'Diagnóstico de memorias VRAM',
+      'Reparación de etapas VRM y alimentación',
+      'Diagnóstico de GPU y señales de control',
+      'Reparación de pistas y pads',
+      'Pruebas de estabilidad y validación posterior',
     ],
     process: [
       { title: 'Diagnóstico', text: 'Medición de líneas de alimentación, consumo y pruebas de estrés para identificar el componente exacto que falla.' },
